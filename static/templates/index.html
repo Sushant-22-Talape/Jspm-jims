@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JSPM JIMS — Home</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <a href="/" class="logo">
+      <div style="background:#303033;padding:4px;border-radius:6px"><img src="https://lh3.googleusercontent.com/aida/ALJJyrC3vw0Hu26rWg4KRIfKeAJDIyNVmlBv9t0CdOBhtb3f966jttBkR6s_P1DDDefK1Gokudda9MG5oH_FObHwHyEf-oy741WpC7nMtYWyJVy_KO7cTRaZ8b5Gki0NbNjM6lLD5iPXhx42bVuhnurbt805KQWF1eKGgFFoDlVTEMIANJPm25r4D9B4DpJNJeGvW2oJpWk-W3X7qOGforzOpBmmpb1psCf9BmCFWqgGR-rlh8DIy_FBjK8v" alt="JSPM"></div>
+      <div><b>JSPM JIMS</b><span>Pune Campus</span></div>
+    </a>
+    <button onclick="document.getElementById('mobile-nav-drawer').classList.toggle('open')" style="width:40px;height:40px;border:1px solid #ccc;background:#fff;border-radius:8px">☰</button>
+  </div>
+  <nav id="mobile-nav-drawer">
+    <a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a>
+    <div class="grid2"><a href="#student-login" class="btn btn-primary">Student Login</a><a href="#admin-login" class="btn btn-secondary">Admin Login</a></div>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8Hkbwgfxm9CFHxiDBN1zasaryl_2VZScLfjhfzFBrnDTUPNujM4_GD8t9IOzDvHpI4n4J_uU9uioRyU_AvouD_jO4GAlwweDqIBoET6Chw0oKmeez2ciwYDEOFoY8HpSD_woFZkBTjCHQIDzCiGEOT6Gau4ZyJ5VWZEffhYzoiMLSUEMpEClGKyu8ZitDHh8-nTvJHD6Mh2fM7VpvbbWBsdNhYA-98cvHhDzlMUMc2ZeNVQ" alt="Campus">
+    <div><span class="tag">JSPM • Jayawant Institute of Management Studies</span><h1>Together Towards A Brighter Tomorrow.</h1><p>Official academic portal for students, faculty, and prospective applicants at JSPM JIMS, Tathawade, Pune.</p></div>
+    <div class="grid2"><a href="#student-login" class="btn btn-primary">🎓 Student Login</a><a href="#admin-login" class="btn btn-secondary">🛡️ Admin Login</a></div>
+  </section>
+  <section class="section">
+    <h2 class="font-display" style="font-size:24px;color:#001432">Campus Portals</h2>
+    <article class="card" id="student-login">
+      <h3>🎓 Student Login</h3><p>Attendance, timetable & results</p>
+      <form action="/student-login" method="POST">
+        <input name="prn" placeholder="Enter PRN - try JIMS001" required>
+        <input name="password" type="password" placeholder="Password - try 1234" required>
+        <button class="btn btn-primary" type="submit">Student Login →</button>
+      </form>
+    </article>
+    <article class="card" id="admin-login">
+      <h3>🛡️ Admin Login</h3><p>Faculty & office administration</p>
+      <form action="/admin-login" method="POST">
+        <input name="username" placeholder="Username - try admin" required>
+        <input name="password" type="password" placeholder="Password - try admin123" required>
+        <button class="btn btn-secondary" type="submit">Admin Login →</button>
+      </form>
+    </article>
+  </section>
+  <section class="section about" id="about-us">
+    <h2 class="font-display" style="font-size:24px;color:#001432">About Us</h2>
+    <p style="font-size:14px;line-height:22px">Jayawant Institute of Management Studies (JIMS), under JSPM, offers AICTE-approved MBA and MCA programs affiliated with Savitribai Phule Pune University.</p>
+    <div class="grid2"><div class="stat"><b>2007</b><span>Established</span></div><div class="stat red"><b>94%</b><span>Placement Support</span></div></div>
+  </section>
+  <section class="section" id="contact-us">
+    <h2 class="font-display" style="font-size:24px;color:#001432">Contact Us</h2>
+    <div class="card"><p>📍 Tathawade, Pune 411033</p><p>📞 +91 20 6712 1800</p><p>✉️ admissions@jspmjims.edu.in</p></div>
+  </section>
+</main>
+<footer>
+  <div><b style="color:#fff">JSPM JIMS</b><br>Together Towards A Brighter Tomorrow.</div>
+  <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="#student-login">Student Login</a><a href="#admin-login">Admin Login</a></div>
+  <div style="border-top:1px solid #555;padding-top:12px;font-size:12px;font-weight:700;color:#fff">Developed by: Sushant Talape</div>
+</footer>
+</body>
+      </html>

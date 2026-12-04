@@ -20,7 +20,6 @@ def init_db():
     db.execute("INSERT OR IGNORE INTO students (prn, name, password, course) VALUES ('JIMS002','Test Student','1234','MCA')")
     db.execute("INSERT OR IGNORE INTO admins (username, password) VALUES ('admin','admin123')")
     db.commit(); db.close()
-imports the app
 init_db()
 @app.route('/')
 def index(): return render_template('index.html')

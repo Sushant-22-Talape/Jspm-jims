@@ -18,7 +18,7 @@
   </div>
   <nav id="mobile-nav-drawer">
     <a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a>
-    <div class="grid2"><a href="#student-login" class="btn btn-primary">Student Login</a><a href="#admin-login" class="btn btn-secondary">Admin Login</a></div>
+    <div class="grid2"><a href="#student-login" class="btn btn-primary">Student Login</a><a href="/register" class="btn btn-secondary">Register</a></div>
   </nav>
 </header>
 <main>
@@ -26,15 +26,47 @@
     <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8Hkbwgfxm9CFHxiDBN1zasaryl_2VZScLfjhfzFBrnDTUPNujM4_GD8t9IOzDvHpI4n4J_uU9uioRyU_AvouD_jO4GAlwweDqIBoET6Chw0oKmeez2ciwYDEOFoY8HpSD_woFZkBTjCHQIDzCiGEOT6Gau4ZyJ5VWZEffhYzoiMLSUEMpEClGKyu8ZitDHh8-nTvJHD6Mh2fM7VpvbbWBsdNhYA-98cvHhDzlMUMc2ZeNVQ" alt="Campus">
     <div><span class="tag">JSPM • Jayawant Institute of Management Studies</span><h1>Together Towards A Brighter Tomorrow.</h1><p>Official academic portal for students, faculty, and prospective applicants at JSPM JIMS, Tathawade, Pune.</p></div>
     <div class="grid2"><a href="#student-login" class="btn btn-primary">🎓 Student Login</a><a href="#admin-login" class="btn btn-secondary">🛡️ Admin Login</a></div>
+    <div style="margin-top:12px">
+      <a href="/register" style="background:#B6191A;color:white;padding:13px 20px;border-radius:8px;text-decoration:none;font-weight:700;display:block;text-align:center">📝 New Student? Register Here</a>
+      <p style="font-size:12px;text-align:center">Naya ho toh pehle Register karo, tumhe Student ID (PRN) milega, phir Login karo</p>
+    </div>
   </section>
+
+  <section class="section">
+    <h2 class="font-display" style="font-size:24px;color:#001432">📢 Announcements</h2>
+    {% for a in announcements %}
+    <div class="card" style="border-left:4px solid #B6191A"><b>{{ a.title }}</b><p>{{ a.message }}</p><small>By {{ a.by_role }} | {{ a.created_at }}</small></div>
+    {% else %}
+    <div class="card"><p>Abhi koi announcement nahi hai. Fest ki entry ke liye Pass compulsory hai.</p></div>
+    {% endfor %}
+  </section>
+
+  <section class="section">
+    <h2 class="font-display" style="font-size:24px;color:#001432">🎉 Upcoming Events</h2>
+    {% for e in events %}
+    <div class="card"><h3>{{ e.title }} - {{ e.category }}</h3><p>Club: {{ e.club_name }} | 📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><p style="font-size:12px">Pass ke liye pehle Login karo, phir Confirm karo</p><a href="#student-login" class="btn btn-primary">Login karke Pass Lo 🎟️</a></div>
+    {% else %}
+    <div class="card"><p>Abhi koi event nahi hai.</p></div>
+    {% endfor %}
+  </section>
+
   <section class="section">
     <h2 class="font-display" style="font-size:24px;color:#001432">Campus Portals</h2>
     <article class="card" id="student-login">
-      <h3>🎓 Student Login</h3><p>Attendance, timetable & results</p>
+      <h3>🎓 Student Login</h3><p>Events, Pass, Volunteer & Certificate</p>
       <form action="/student-login" method="POST">
         <input name="prn" placeholder="Enter PRN - try JIMS001" required>
         <input name="password" type="password" placeholder="Password - try 1234" required>
         <button class="btn btn-primary" type="submit">Student Login →</button>
+      </form>
+      <p style="font-size:12px;text-align:center;margin-top:8px">Naya student ho? <a href="/register"><b>Register Karo</b></a></p>
+    </article>
+    <article class="card" id="teacher-login">
+      <h3>👨‍🏫 Teacher Login</h3><p>Event Entry / Exit manage kare</p>
+      <form action="/teacher-login" method="POST">
+        <input name="username" placeholder="Username - try teacher1" required>
+        <input name="password" type="password" placeholder="Password - try teach123" required>
+        <button class="btn btn-primary" type="submit">Teacher Login →</button>
       </form>
     </article>
     <article class="card" id="admin-login">
@@ -58,7 +90,7 @@
 </main>
 <footer>
   <div><b style="color:#fff">JSPM JIMS</b><br>Together Towards A Brighter Tomorrow.</div>
-  <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="#student-login">Student Login</a><a href="#admin-login">Admin Login</a></div>
+  <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="#student-login">Student Login</a><a href="/register">Register</a></div>
   <div style="border-top:1px solid #555;padding-top:12px;font-size:12px;font-weight:700;color:#fff">Developed by: Sushant Talape</div>
 </footer>
 </body>

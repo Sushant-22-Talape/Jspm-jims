@@ -1,13 +1,16 @@
-<!DOCTYPE html>
-<html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body>
-<header><div class="header-inner"><b>JSPM JIMS - Dashboard</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="header-inner"><b>JSPM JIMS - Dashboard</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
 <div class="section">
-  <div class="card"><h3>Welcome, {{ user.name if role=='student' else user.username }} 👋</h3><p>Role: {{ role }} | {% if role=='student' %} PRN: {{ user.prn }} | Course: {{ user.course }} {% endif %}</p></div>
-  {% if role=='admin' %}
-  <div class="card"><h3>All Students (From SQLite)</h3><table><tr><th>PRN</th><th>Name</th><th>Course</th></tr>{% for s in students %}<tr><td>{{ s.prn }}</td><td>{{ s.name }}</td><td>{{ s.course }}</td></tr>{% endfor %}</table></div>
-  {% else %}
-  <div class="card"><h3>Your Portal</h3><p>✅ Attendance: 92%<br>📅 Next Class: MBA Sem - Marketing<br>🏆 Placement Notice: Infosys Drive on Friday</p></div>
-  {% endif %}
-</div>
-</body></html>
+{% if role=='student' %}
+<div class="card"><h3>Welcome, {{ user.name }} 👋</h3><p>PRN: {{ user.prn }} | Course: {{ user.course }}</p></div>
+<h3>Upcoming Events</h3>
+{% for e in events %}<div class="card"><h3>{{ e.title }}</h3><p>📅 {{ e.date }} | 📍 {{ e.venue }}<br>{{ e.description }}</p><a href="/confirm-event/{{ e.id }}" class="btn btn-primary">Confirm & Get Pass 🎟️</a></div>{% endfor %}
+<h3>My Event Passes</h3>
+{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}</h3><p>Pass Code: <b>{{ p.pass_code }}</b><br>Status: {{ p.status }}<br>Gate pe ye code dikhana hai</p></div>{% endfor %}
+{% endif %}
+{% if role=='admin' %}
+<div class="card"><h3>Admin - Create Event</h3><form action="/create-event" method="POST"><input name="title" placeholder="Event Title" required><input name="date" placeholder="Date - 20-12-2026" required><input name="venue" placeholder="Venue" required><input name="description" placeholder="Description"><button class="btn btn-primary">Create Event</button></form></div>
+<h3>All Passes - Entry / Exit</h3>
+{% for p in all_passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>Pass: {{ p.pass_code }} | Status: {{ p.status }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">Exit</a></div></div>{% endfor %}
+{% endif %}
+</div></body></html>

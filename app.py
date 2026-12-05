@@ -1,5 +1,6 @@
 import sqlite3, os, uuid
 from flask import Flask, render_template, request, redirect, session, g
+from datetime import datetime
 app = Flask(__name__)
 app.secret_key = "jspm-jims-123"
 DATABASE = "jspm.db"
@@ -15,97 +16,146 @@ def close_db(e):
     db = g.pop('db', None)
     if db: db.close()
 
+def now(): return datetime.now().strftime("%d-%m-%Y %H:%M")
+
 def init_db():
     db = sqlite3.connect(DATABASE)
-    db.execute("CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, prn TEXT UNIQUE NOT NULL, name TEXT NOT NULL, password TEXT NOT NULL, course TEXT DEFAULT 'MBA')")
-    db.execute("CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL)")
-    db.execute("CREATE TABLE IF NOT EXISTS teachers (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE NOT NULL, name TEXT, password TEXT NOT NULL)")
-    db.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, date TEXT, venue TEXT, description TEXT)")
-    db.execute("CREATE TABLE IF NOT EXISTS passes (id INTEGER PRIMARY KEY AUTOINCREMENT, student_prn TEXT, event_id INTEGER, pass_code TEXT UNIQUE, status TEXT DEFAULT 'CONFIRMED', entry_time TEXT, exit_time TEXT)")
-    db.execute("INSERT OR IGNORE INTO students (prn, name, password, course) VALUES ('JIMS001','Sushant Talape','1234','MBA')")
+    # --- USERS ---
+    db.execute("CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, prn TEXT UNIQUE, name TEXT, password TEXT, course TEXT, phone TEXT, year TEXT DEFAULT 'MBA-I')")
+    db.execute("CREATE TABLE IF NOT EXISTS teachers (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, name TEXT, password TEXT, department TEXT DEFAULT 'MBA')")
+    db.execute("CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, password TEXT)")
+    # --- EVENT MODELS ---
+    db.execute("CREATE TABLE IF NOT EXISTS clubs (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, head_teacher TEXT, description TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, category TEXT DEFAULT 'Cultural', date TEXT, venue TEXT, description TEXT, max_seats INTEGER DEFAULT 100, club_id INTEGER, created_by TEXT, status TEXT DEFAULT 'Upcoming')")
+    db.execute("CREATE TABLE IF NOT EXISTS passes (id INTEGER PRIMARY KEY AUTOINCREMENT, student_prn TEXT, event_id INTEGER, pass_code TEXT UNIQUE, status TEXT DEFAULT 'CONFIRMED', entry_time TEXT, exit_time TEXT, is_volunteer INTEGER DEFAULT 0)")
+    db.execute("CREATE TABLE IF NOT EXISTS entry_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, pass_id INTEGER, action TEXT, time TEXT, marked_by TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS volunteers (id INTEGER PRIMARY KEY AUTOINCREMENT, student_prn TEXT, event_id INTEGER, role TEXT DEFAULT 'Volunteer', UNIQUE(student_prn, event_id))")
+    db.execute("CREATE TABLE IF NOT EXISTS sponsors (id INTEGER PRIMARY KEY AUTOINCREMENT, event_id INTEGER, sponsor_name TEXT, amount TEXT, contact TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS feedbacks (id INTEGER PRIMARY KEY AUTOINCREMENT, student_prn TEXT, event_id INTEGER, rating INTEGER, comment TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS announcements (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, message TEXT, by_role TEXT, created_at TEXT)")
+    db.execute("CREATE TABLE IF NOT EXISTS certificates (id INTEGER PRIMARY KEY AUTOINCREMENT, student_prn TEXT, event_id INTEGER, cert_code TEXT UNIQUE, issued_at TEXT)")
+
+    db.execute("INSERT OR IGNORE INTO students (prn, name, password, course, phone) VALUES ('JIMS001','Sushant Talape','1234','MBA','9876543210')")
     db.execute("INSERT OR IGNORE INTO students (prn, name, password, course) VALUES ('JIMS002','Test Student','1234','MCA')")
     db.execute("INSERT OR IGNORE INTO admins (username, password) VALUES ('admin','admin123')")
-    db.execute("INSERT OR IGNORE INTO teachers (username, name, password) VALUES ('teacher1','Prof. Sharma','teach123')")
-    db.execute("INSERT OR IGNORE INTO events (title, date, venue, description) VALUES ('Annual Fest 2026','2026-12-20','Main Ground','Cultural Fest + DJ Night')")
-    db.execute("INSERT OR IGNORE INTO events (title, date, venue, description) VALUES ('Tech Seminar','2026-12-22','Seminar Hall','AI & Placement Talk')")
+    db.execute("INSERT OR IGNORE INTO teachers (username, name, password, department) VALUES ('teacher1','Prof. Sharma','teach123','MBA')")
+    db.execute("INSERT OR IGNORE INTO teachers (username, name, password, department) VALUES ('teacher2','Prof. Patil','teach123','MCA')")
+    db.execute("INSERT OR IGNORE INTO clubs (name, head_teacher, description) VALUES ('Cultural Club','Prof. Sharma','Dance, Music, Drama')")
+    db.execute("INSERT OR IGNORE INTO clubs (name, head_teacher, description) VALUES ('Tech Club','Prof. Patil','Hackathon, Coding')")
+    db.execute("INSERT OR IGNORE INTO clubs (name, head_teacher, description) VALUES ('Sports Club','Prof. Sharma','Cricket, Football')")
+    db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id) VALUES ('Annual Fest 2026','Cultural','2026-12-20','Main Ground','Cultural Fest + DJ Night',200,1)")
+    db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id) VALUES ('Tech Hackathon','Technical','2026-12-22','Seminar Hall','24Hr Coding',100,2)")
+    db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id) VALUES ('Sports Day','Sports','2026-12-25','Ground','Cricket Tournament',150,3)")
+    db.execute("INSERT OR IGNORE INTO announcements (title, message, by_role, created_at) VALUES ('Welcome','Fest ki entry ke liye Pass compulsory hai','admin',?)", (now(),))
     db.commit(); db.close()
 
 init_db()
 
 @app.route('/')
 def index():
-    db=get_db(); events=db.execute("SELECT * FROM events").fetchall()
-    return render_template('index.html', events=events)
+    db=get_db()
+    events=db.execute("SELECT events.*, clubs.name as club_name FROM events LEFT JOIN clubs ON events.club_id=clubs.id").fetchall()
+    ann=db.execute("SELECT * FROM announcements ORDER BY id DESC LIMIT 3").fetchall()
+    return render_template('index.html', events=events, announcements=ann)
 
+# --- LOGINS ---
 @app.route('/student-login', methods=['POST'])
 def student_login():
-    db=get_db(); user=db.execute("SELECT * FROM students WHERE prn=? AND password=?", (request.form.get('prn'), request.form.get('password'))).fetchone()
-    if user:
-        session['user']=dict(user); session['role']='student'; return redirect('/dashboard')
+    db=get_db(); u=db.execute("SELECT * FROM students WHERE prn=? AND password=?", (request.form.get('prn'), request.form.get('password'))).fetchone()
+    if u: session['user']=dict(u); session['role']='student'; return redirect('/dashboard')
     return "<h3>Wrong PRN! <a href='/'>Back</a></h3>"
-
 @app.route('/teacher-login', methods=['POST'])
 def teacher_login():
     db=get_db(); t=db.execute("SELECT * FROM teachers WHERE username=? AND password=?", (request.form.get('username'), request.form.get('password'))).fetchone()
-    if t:
-        session['user']=dict(t); session['role']='teacher'; return redirect('/teacher-dashboard')
-    return "<h3>Wrong Teacher Login! <a href='/'>Back</a></h3>"
-
+    if t: session['user']=dict(t); session['role']='teacher'; return redirect('/teacher-dashboard')
+    return "<h3>Wrong Teacher! <a href='/'>Back</a></h3>"
 @app.route('/admin-login', methods=['POST'])
 def admin_login():
-    db=get_db(); admin=db.execute("SELECT * FROM admins WHERE username=? AND password=?", (request.form.get('username'), request.form.get('password'))).fetchone()
-    if admin:
-        session['user']=dict(admin); session['role']='admin'; return redirect('/dashboard')
+    db=get_db(); a=db.execute("SELECT * FROM admins WHERE username=? AND password=?", (request.form.get('username'), request.form.get('password'))).fetchone()
+    if a: session['user']=dict(a); session['role']='admin'; return redirect('/dashboard')
     return "<h3>Wrong Admin! <a href='/'>Back</a></h3>"
 
+# --- STUDENT DASHBOARD ---
 @app.route('/dashboard')
 def dashboard():
     if 'user' not in session: return redirect('/')
-    db=get_db(); events=db.execute("SELECT * FROM events").fetchall()
-    my_passes=[]
-    if session['role']=='student':
-        my_passes=db.execute("SELECT passes.*, events.title, events.date, events.venue FROM passes JOIN events ON passes.event_id=events.id WHERE student_prn=?", (session['user']['prn'],)).fetchall()
-    students=[]
+    db=get_db()
     if session['role']=='admin':
-        students=db.execute("SELECT * FROM students").fetchall()
-        all_passes=db.execute("SELECT passes.*, students.name, events.title FROM passes JOIN students ON passes.student_prn=students.prn JOIN events ON passes.event_id=events.id").fetchall()
-        return render_template('dashboard.html', user=session['user'], role=session['role'], students=students, events=events, all_passes=all_passes)
-    return render_template('dashboard.html', user=session['user'], role=session['role'], events=events, my_passes=my_passes)
+        events=db.execute("SELECT * FROM events").fetchall()
+        clubs=db.execute("SELECT * FROM clubs").fetchall()
+        passes=db.execute("SELECT passes.*, students.name, events.title FROM passes JOIN students ON passes.student_prn=students.prn JOIN events ON passes.event_id=events.id").fetchall()
+        sponsors=db.execute("SELECT sponsors.*, events.title FROM sponsors JOIN events ON sponsors.event_id=events.id").fetchall()
+        return render_template('dashboard.html', user=session['user'], role='admin', events=events, clubs=clubs, all_passes=passes, sponsors=sponsors)
+    events=db.execute("SELECT events.*, clubs.name as club_name FROM events LEFT JOIN clubs ON events.club_id=clubs.id").fetchall()
+    my_passes=db.execute("SELECT passes.*, events.title, events.date, events.venue FROM passes JOIN events ON passes.event_id=events.id WHERE student_prn=?", (session['user']['prn'],)).fetchall()
+    my_certs=db.execute("SELECT certificates.*, events.title FROM certificates JOIN events ON certificates.event_id=events.id WHERE student_prn=?", (session['user']['prn'],)).fetchall()
+    ann=db.execute("SELECT * FROM announcements ORDER BY id DESC").fetchall()
+    return render_template('dashboard.html', user=session['user'], role='student', events=events, my_passes=my_passes, my_certs=my_certs, announcements=ann)
 
 @app.route('/confirm-event/<int:event_id>')
 def confirm_event(event_id):
-    if 'user' not in session or session['role']!='student': return redirect('/')
+    if session.get('role')!='student': return redirect('/')
     db=get_db(); prn=session['user']['prn']
-    exist=db.execute("SELECT * FROM passes WHERE student_prn=? AND event_id=?", (prn, event_id)).fetchone()
-    if not exist:
+    if not db.execute("SELECT * FROM passes WHERE student_prn=? AND event_id=?", (prn, event_id)).fetchone():
         code="JIMS-"+str(uuid.uuid4())[:8].upper()
         db.execute("INSERT INTO passes (student_prn, event_id, pass_code) VALUES (?,?,?)", (prn, event_id, code)); db.commit()
     return redirect('/dashboard')
 
+@app.route('/join-volunteer/<int:event_id>')
+def join_volunteer(event_id):
+    if session.get('role')!='student': return redirect('/')
+    db=get_db(); prn=session['user']['prn']
+    db.execute("INSERT OR IGNORE INTO volunteers (student_prn, event_id, role) VALUES (?,?,?)", (prn, event_id, 'Volunteer'))
+    # Volunteer ko bhi pass mil jayega
+    if not db.execute("SELECT * FROM passes WHERE student_prn=? AND event_id=?", (prn, event_id)).fetchone():
+        db.execute("INSERT INTO passes (student_prn, event_id, pass_code, is_volunteer) VALUES (?,?,?,1)", (prn, event_id, "VOL-"+str(uuid.uuid4())[:6].upper()))
+    db.commit(); return redirect('/dashboard')
+
+@app.route('/give-feedback/<int:event_id>', methods=['POST'])
+def give_feedback(event_id):
+    if session.get('role')!='student': return redirect('/')
+    db=get_db(); db.execute("INSERT INTO feedbacks (student_prn, event_id, rating, comment) VALUES (?,?,?,?)", (session['user']['prn'], event_id, request.form.get('rating'), request.form.get('comment'))); db.commit(); return redirect('/dashboard')
+
+# --- TEACHER ---
 @app.route('/teacher-dashboard')
 def teacher_dashboard():
-    if 'user' not in session or session['role']!='teacher': return redirect('/')
-    db=get_db(); events=db.execute("SELECT * FROM events").fetchall()
+    if session.get('role')!='teacher': return redirect('/')
+    db=get_db()
     passes=db.execute("SELECT passes.*, students.name, students.course, events.title FROM passes JOIN students ON passes.student_prn=students.prn JOIN events ON passes.event_id=events.id ORDER BY passes.id DESC").fetchall()
-    return render_template('teacher_dashboard.html', user=session['user'], events=events, passes=passes)
+    volunteers=db.execute("SELECT volunteers.*, students.name, events.title FROM volunteers JOIN students ON volunteers.student_prn=students.prn JOIN events ON volunteers.event_id=events.id").fetchall()
+    feedbacks=db.execute("SELECT feedbacks.*, students.name, events.title FROM feedbacks JOIN students ON feedbacks.student_prn=students.prn JOIN events ON feedbacks.event_id=events.id").fetchall()
+    events=db.execute("SELECT * FROM events").fetchall()
+    return render_template('teacher_dashboard.html', user=session['user'], passes=passes, volunteers=volunteers, feedbacks=feedbacks, events=events)
 
 @app.route('/mark-entry/<int:pass_id>')
 def mark_entry(pass_id):
     if session.get('role') not in ['teacher','admin']: return redirect('/')
-    db=get_db(); db.execute("UPDATE passes SET status='ENTERED', entry_time=datetime_now() WHERE id=?", (pass_id,)); db.commit(); return redirect('/teacher-dashboard' if session['role']=='teacher' else '/dashboard')
-
+    db=get_db(); db.execute("UPDATE passes SET status='ENTERED', entry_time=? WHERE id=?", (now(), pass_id)); db.execute("INSERT INTO entry_logs (pass_id, action, time, marked_by) VALUES (?,?,?,?)", (pass_id, 'ENTRY', now(), session['user'].get('username') or session['user'].get('name'))); db.commit()
+    return redirect('/teacher-dashboard' if session['role']=='teacher' else '/dashboard')
 @app.route('/mark-exit/<int:pass_id>')
 def mark_exit(pass_id):
     if session.get('role') not in ['teacher','admin']: return redirect('/')
-    db=get_db(); db.execute("UPDATE passes SET status='EXITED', exit_time=datetime_now() WHERE id=?", (pass_id,)); db.commit(); return redirect('/teacher-dashboard' if session['role']=='teacher' else '/dashboard')
+    db=get_db(); db.execute("UPDATE passes SET status='EXITED', exit_time=? WHERE id=?", (now(), pass_id)); db.execute("INSERT INTO entry_logs (pass_id, action, time, marked_by) VALUES (?,?,?,?)", (pass_id, 'EXIT', now(), session['user'].get('username') or session['user'].get('name')))
+    # Exit hone pe Certificate auto-generate
+    p=db.execute("SELECT * FROM passes WHERE id=?", (pass_id,)).fetchone()
+    if p and not db.execute("SELECT * FROM certificates WHERE student_prn=? AND event_id=?", (p['student_prn'], p['event_id'])).fetchone():
+        db.execute("INSERT INTO certificates (student_prn, event_id, cert_code, issued_at) VALUES (?,?,?,?)", (p['student_prn'], p['event_id'], "CERT-"+str(uuid.uuid4())[:8].upper(), now()))
+    db.commit()
+    return redirect('/teacher-dashboard' if session['role']=='teacher' else '/dashboard')
 
-def datetime_now():
-    from datetime import datetime; return datetime.now().strftime("%d-%m %H:%M")
-
+# --- ADMIN ACTIONS ---
 @app.route('/create-event', methods=['POST'])
 def create_event():
     if session.get('role')!='admin': return redirect('/')
-    db=get_db(); db.execute("INSERT INTO events (title, date, venue, description) VALUES (?,?,?,?)", (request.form.get('title'), request.form.get('date'), request.form.get('venue'), request.form.get('description'))); db.commit(); return redirect('/dashboard')
+    db=get_db(); db.execute("INSERT INTO events (title, category, date, venue, description, max_seats, club_id, created_by) VALUES (?,?,?,?,?,?,?,?)", (request.form.get('title'), request.form.get('category'), request.form.get('date'), request.form.get('venue'), request.form.get('description'), request.form.get('max_seats'), request.form.get('club_id'), 'admin')); db.commit(); return redirect('/dashboard')
+@app.route('/add-announcement', methods=['POST'])
+def add_announcement():
+    if session.get('role') not in ['admin','teacher']: return redirect('/')
+    db=get_db(); db.execute("INSERT INTO announcements (title, message, by_role, created_at) VALUES (?,?,?,?)", (request.form.get('title'), request.form.get('message'), session['role'], now())); db.commit(); return redirect('/teacher-dashboard' if session['role']=='teacher' else '/dashboard')
+@app.route('/add-sponsor', methods=['POST'])
+def add_sponsor():
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db(); db.execute("INSERT INTO sponsors (event_id, sponsor_name, amount, contact) VALUES (?,?,?,?)", (request.form.get('event_id'), request.form.get('sponsor_name'), request.form.get('amount'), request.form.get('contact'))); db.commit(); return redirect('/dashboard')
 
 @app.route('/logout')
 def logout(): session.clear(); return redirect('/')

@@ -4,6 +4,14 @@
 <div class="card"><h3>Event Entry / Exit Control</h3><p>Sirf Teacher & Admin hi ye list dekh sakte hai. Student ko ye nahi dikhega.</p></div>
 {% for p in passes %}
 <div class="card"><b>{{ p.name }} ({{ p.student_prn }})</b><p>Event: {{ p.title }} | Pass: {{ p.pass_code }} | Status: <b>{{ p.status }}</b></p><p>Entry: {{ p.entry_time or 'Not Entered' }} | Exit: {{ p.exit_time or '-' }}</p>
+<article class="card">
+  <h3>👨‍🏫 Teacher Login</h3><p>Event Entry / Exit manage kare</p>
+  <form action="/teacher-login" method="POST">
+    <input name="username" placeholder="Username - try teacher1" required>
+    <input name="password" type="password" placeholder="Password - try teach123" required>
+    <button class="btn btn-primary" type="submit">Teacher Login →</button>
+  </form>
+</article>
 <div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Mark Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Mark Exit</a></div></div>
 {% endfor %}
 </div></body></html>

@@ -124,7 +124,34 @@
 <footer>
   <div style="display:flex;align-items:center;gap:10px"><img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png" alt="JSPM" style="width:44px;height:44px;object-fit:contain;background:#fff;padding:3px;border-radius:8px"><div><b style="color:#fff">JSPM JIMS</b><br>Together Towards A Brighter Tomorrow.</div></div>
   <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="#student-login">Student Login</a><a href="/register">Register</a></div>
-  <div style="border-top:1px solid #555;padding-top:12px;font-size:12px;font-weight:700;color:#fff">Developed by: Sushant Talape</div>
+
+  <!-- DYNAMIC DEVELOPERS FOOTER - Sushant & Om -->
+  <div style="border-top:1px solid #555;padding-top:14px;text-align:center">
+    <div style="font-size:13px;font-weight:700;color:#fff">Developed by: <span id="dev-names" style="color:#FFD700"></span><span style="color:#FFD700">|</span></div>
+    <div style="font-size:11px;color:#ccc;margin-top:5px">{{ developers_text }} • JSPM JIMS</div>
+    <div style="font-size:11px;color:#aaa;margin-top:4px">Together Towards A Brighter Tomorrow ✨</div>
+    <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+      {% for d in developers %}
+      <span style="background:#B6191A;color:#fff;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700">👨‍💻 {{ d }}</span>
+      {% endfor %}
+    </div>
+  </div>
 </footer>
+<script>
+// Full Dynamic Name - app.py se aayega
+const devText = {{ developers_text|tojson }};
+let i = 0;
+let el = document.getElementById('dev-names');
+function typeDev(){
+  if(i <= devText.length){
+    el.innerText = devText.slice(0, i);
+    i++;
+    setTimeout(typeDev, 70);
+  } else {
+    setTimeout(()=>{ i=0; typeDev(); }, 3500);
+  }
+}
+typeDev();
+</script>
 </body>
 </html>

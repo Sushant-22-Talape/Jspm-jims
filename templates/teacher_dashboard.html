@@ -1,0 +1,9 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher - Event Control</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="header-inner"><b>Teacher Panel - {{ user.name }}</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
+<div class="section">
+<div class="card"><h3>Event Entry / Exit Control</h3><p>Sirf Teacher & Admin hi ye list dekh sakte hai. Student ko ye nahi dikhega.</p></div>
+{% for p in passes %}
+<div class="card"><b>{{ p.name }} ({{ p.student_prn }})</b><p>Event: {{ p.title }} | Pass: {{ p.pass_code }} | Status: <b>{{ p.status }}</b></p><p>Entry: {{ p.entry_time or 'Not Entered' }} | Exit: {{ p.exit_time or '-' }}</p>
+<div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Mark Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Mark Exit</a></div></div>
+{% endfor %}
+</div></body></html>

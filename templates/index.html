@@ -23,7 +23,7 @@
 </header>
 <main>
   <section class="hero">
-    <img src="https://lh3.googleusercontent.com/aida/ALJJyrD8Hkbwgfxm9CFHxiDBN1zasaryl_2VZScLfjhfzFBrnDTUPNujM4_GD8t9IOzDvHpI4n4J_uU9uioRyU_AvouD_jO4GAlwweDqIBoET6Chw0oKmeez2ciwYDEOFoY8HpSD_woFZkBTjCHQIDzCiGEOT6Gau4ZyJ5VWZEffhYzoiMLSUEMpEClGKyu8ZitDHh8-nTvJHD6Mh2fM7VpvbbWBsdNhYA-98cvHhDzlMUMc2ZeNVQ" alt="Campus">
+    <img src="https://www.collegebatch.com/static/clg-gallery/jayawant-institute-of-management-studies-pune-301472.webp" alt="JSPM JIMS Campus - Tathawade Pune" style="width:100%;height:230px;object-fit:cover;border-radius:12px">
     <div><span class="tag">JSPM • Jayawant Institute of Management Studies</span><h1>Together Towards A Brighter Tomorrow.</h1><p>Official academic portal for students, faculty, and prospective applicants at JSPM JIMS, Tathawade, Pune.</p></div>
     <div class="grid2"><a href="#student-login" class="btn btn-primary">🎓 Student Login</a><a href="#admin-login" class="btn btn-secondary">🛡️ Admin Login</a></div>
     <div style="margin-top:12px">
@@ -42,12 +42,45 @@
   </section>
 
   <section class="section">
-    <h2 class="font-display" style="font-size:24px;color:#001432">🎉 Upcoming Events</h2>
+    <h2 class="font-display" style="font-size:24px;color:#001432">🎉 Upcoming Events - JIMS Fest</h2>
+    <p style="font-size:13px">Pass ke liye Login karo → Event Confirm karo → Pass milega</p>
     {% for e in events %}
-    <div class="card"><h3>{{ e.title }} - {{ e.category }}</h3><p>Club: {{ e.club_name }} | 📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><p style="font-size:12px">Pass ke liye pehle Login karo, phir Confirm karo</p><a href="#student-login" class="btn btn-primary">Login karke Pass Lo 🎟️</a></div>
+    <div class="card" style="border-left:5px solid #B6191A">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="background:#B6191A;color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700">{{ e.category }}</span>
+        <span style="font-size:12px">📅 {{ e.date }}</span>
+      </div>
+      <h3 style="margin:10px 0 5px">{{ e.title }}</h3>
+      <p style="font-size:13px">🏛️ Club: {{ e.club_name }}<br>📍 Venue: {{ e.venue }}<br>💺 Seats: {{ e.max_seats }}<br>{{ e.description }}</p>
+      <div class="grid2">
+        <a href="#student-login" class="btn btn-primary" style="text-align:center">🎟️ Pass Lo - Login Karo</a>
+        <a href="/register" class="btn btn-secondary" style="text-align:center">📝 Register</a>
+      </div>
+    </div>
     {% else %}
     <div class="card"><p>Abhi koi event nahi hai.</p></div>
     {% endfor %}
+  </section>
+
+  <section class="section">
+    <h2 class="font-display" style="font-size:24px;color:#001432">🏫 Our Campus - Tathawade, Pune</h2>
+    <p style="font-size:13px">JSPM's Jayawant Institute of Management Studies, Pune Mumbai Bypass Highway, Tathawade</p>
+    <img src="https://www.collegebatch.com/static/clg-gallery/jayawant-institute-of-management-studies-pune-301472.webp" alt="JIMS Building" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:12px">
+    <h3 style="font-size:16px">🎓 Student Life at JIMS</h3>
+    <img src="https://images.shiksha.com/mediadata/images/1592798741phpaJQxZf_g.jpg" alt="JIMS Students Celebration" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin-bottom:12px">
+    <p style="font-size:12px;text-align:center">JIMS Students - MBA & MCA, Tathawade Campus</p>
+    <div class="grid2">
+      <img src="https://jspmjsimr.edu.in/assets/img/1595159372JSPM.jpg" alt="JSPM Institute" style="width:100%;height:140px;object-fit:cover;border-radius:12px">
+      <img src="https://images.shiksha.com/mediadata/images/1681811766php19Ej20_g.jpg" alt="Library / Classroom" style="width:100%;height:140px;object-fit:cover;border-radius:12px">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <img src="https://jspmuni.ac.in/images/Gallery/MG0381_renamed_20250729103956.JPG" alt="Computer Lab" style="width:100%;height:140px;object-fit:cover;border-radius:12px">
+      <img src="https://todmarathi.com/wp-content/uploads/2021/09/JSPM-pune.jpg" alt="Campus Lawn" style="width:100%;height:140px;object-fit:cover;border-radius:12px">
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="stat"><b>70+</b><span>JSPM Institutes</span></div>
+      <div class="stat red"><b>50,000+</b><span>Students</span></div>
+    </div>
   </section>
 
   <section class="section">

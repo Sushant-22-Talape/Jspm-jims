@@ -5,7 +5,18 @@
 <div class="card"><h3>Welcome, {{ user.name }} 👋</h3><p>{{ user.prn }} | {{ user.course }} | Year: {{ user.year }}</p></div>
 <h3>📢 Announcements</h3>{% for a in announcements %}<div class="card"><b>{{ a.title }}</b><p>{{ a.message }}</p></div>{% endfor %}
 <h3>🎉 Events</h3>{% for e in events %}<div class="card"><h3>{{ e.title }} - {{ e.category }}</h3><p>Club: {{ e.club_name }} | 📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><div class="grid2"><a href="/confirm-event/{{ e.id }}" class="btn btn-primary">Get Pass 🎟️</a><a href="/join-volunteer/{{ e.id }}" class="btn btn-secondary">Join as Volunteer 🙋</a></div></div>{% endfor %}
-<h3>My Passes</h3>{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}</h3><p>Pass: <b>{{ p.pass_code }}</b> | Status: {{ p.status }}</p><form action="/give-feedback/{{ p.event_id }}" method="POST"><input name="rating" placeholder="Rating 1-5" required><input name="comment" placeholder="Feedback"><button class="btn btn-primary">Send Feedback</button></form></div>{% endfor %}
+<h3>My Passes</h3>{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}
+{% for p in my_passes %}
+<div class="card" style="text-align:center;border:2px solid #001432">
+  <h3>{{ p.title }}</h3>
+  <p>📅 {{ p.date }} | 📍 {{ p.venue }}<br>Status: <b>{{ p.status }}</b><br>Pass Code: <b>{{ p.pass_code }}</b></p>
+  <!-- QR CODE - Yehi Teacher Scan Karega -->
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ p.pass_code }}" alt="QR Pass" style="width:180px;height:180px;border:5px solid #fff;box-shadow:0 0 10px #ccc;border-radius:12px">
+  <p style="font-size:11px">Gate pe ye QR dikhao, Teacher scan karega</p>
+  <a href="/qr/{{ p.pass_code }}" style="background:#001432;color:#fff;padding:10px 15px;text-decoration:none;border-radius:8px;display:block">🔍 Full QR Dekho</a>
+</div>
+{% endfor %}
+</h3><p>Pass: <b>{{ p.pass_code }}</b> | Status: {{ p.status }}</p><form action="/give-feedback/{{ p.event_id }}" method="POST"><input name="rating" placeholder="Rating 1-5" required><input name="comment" placeholder="Feedback"><button class="btn btn-primary">Send Feedback</button></form></div>{% endfor %}
 <h3>🏆 My Certificates</h3>{% for c in my_certs %}<div class="card"><b>{{ c.title }}</b><p>Cert Code: {{ c.cert_code }} | Issued: {{ c.issued_at }}</p></div>{% endfor %}
 {% endif %}
 {% if role=='admin' %}

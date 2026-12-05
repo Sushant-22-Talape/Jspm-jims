@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scan QR</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script></head>
+<body style="font-family:sans-serif;text-align:center;padding:15px">
+<h2>📷 Scan Student Pass QR</h2><p>Camera se QR scan karo</p>
+<div id="reader" style="width:100%;max-width:400px;margin:auto"></div>
+<div id="result" style="margin-top:15px"></div>
+<div style="margin-top:15px"><a href="/teacher-dashboard" style="background:#001432;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px">Back to Dashboard</a></div>
+<script>
+function onScan(code){
+  document.getElementById('result').innerHTML = `<h3>Scanned: ${code}</h3>
+  <a href="/scan-action/${code}/entry" style="background:green;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px;display:inline-block;margin:5px">✅ ENTRY Mark Karo</a>
+  <a href="/scan-action/${code}/exit" style="background:blue;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px;display:inline-block;margin:5px">🚪 EXIT Mark Karo</a>`;
+  html5QrcodeScanner.clear();
+}
+let html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250 });
+html5QrcodeScanner.render(onScan);
+</script></body></html>

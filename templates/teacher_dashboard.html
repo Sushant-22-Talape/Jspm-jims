@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher Panel</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<!DOCTYPE html><a href="/scan" style="background:#B6191A;color:#fff;padding:14px 20px;text-decoration:none;border-radius:10px;font-weight:700;display:block;text-align:center;margin-bottom:15px">📷 QR Scan Karke Entry / Exit Karo</a><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher Panel</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body><header><div class="header-inner"><b>Teacher - {{ user.name }} ({{ user.department }})</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
 <div class="section">
 <div class="card"><h3>📢 Announcement Daalo</h3><form action="/add-announcement" method="POST"><input name="title" placeholder="Title" required><input name="message" placeholder="Message" required><button class="btn btn-primary">Post Announcement</button></form></div>

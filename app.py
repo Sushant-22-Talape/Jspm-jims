@@ -196,5 +196,37 @@ def clear_all_passes():
 def reset_all_data():
     if session.get('role')!='admin': return redirect('/')
     db=get_db(); db.execute("DELETE FROM passes"); db.execute("DELETE FROM volunteers"); db.execute("DELETE FROM feedbacks"); db.execute("DELETE FROM certificates"); db.execute("DELETE FROM entry_logs"); db.execute("DELETE FROM sponsors"); db.execute("DELETE FROM events"); db.execute("DELETE FROM announcements"); db.commit(); return redirect('/dashboard')
+# --- QR SCAN ENTRY / EXIT ---
+@app.route('/qr/<pass_code>')
+def qr_page(pass_code):
+    db=get_db()
+    p=db.execute("SELECT passes.*, students.name, students.prn, events.title, events.date, events.venue FROM passes JOIN students ON passes.student_prn=students.prn JOIN events ON passes.event_id=events.id WHERE pass_code=?", (pass_code,)).fetchone()
+    if not p: return "<h3>Invalid Pass!</h3>"
+    return render_template('qr.html', p=p, developers=DEVELOPERS, developers_text=DEVELOPERS_TEXT)
+
+@app.route('/scan')
+def scan_page():
+    if session.get('role') not in ['teacher','admin']: return redirect('/')
+    return render_template('scan.html', user=session['user'])
+
+@app.route('/scan-action/<pass_code>/<action>')
+def scan_action(pass_code, action):
+    if session.get('role') not in ['teacher','admin']: return redirect('/')
+    db=get_db()
+    p=db.execute("SELECT * FROM passes WHERE pass_code=?", (pass_code,)).fetchone()
+    if not p: return "<h3>❌ Invalid QR! <a href='/scan'>Scan Again</a></h3>"
+    if action=='entry':
+        db.execute("UPDATE passes SET status='ENTERED', entry_time=? WHERE pass_code=?", (now(), pass_code))
+        db.execute("INSERT INTO entry_logs (pass_id, action, time, marked_by) VALUES (?,?,?,?)", (p['id'], 'ENTRY', now(), session['user'].get('username') or session['user'].get('name')))
+        db.commit()
+        return f"<div style='font-family:sans-serif;text-align:center;padding:40px'><h2 style='color:green'>✅ ENTRY DONE</h2><p>Pass: {pass_code}</p><p>{p['student_prn']}</p><a href='/scan' style='background:#001432;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px'>Next Scan →</a></div>"
+    if action=='exit':
+        db.execute("UPDATE passes SET status='EXITED', exit_time=? WHERE pass_code=?", (now(), pass_code))
+        db.execute("INSERT INTO entry_logs (pass_id, action, time, marked_by) VALUES (?,?,?,?)", (p['id'], 'EXIT', now(), session['user'].get('username') or session['user'].get('name')))
+        if not db.execute("SELECT * FROM certificates WHERE student_prn=? AND event_id=?", (p['student_prn'], p['event_id'])).fetchone():
+            db.execute("INSERT INTO certificates (student_prn, event_id, cert_code, issued_at) VALUES (?,?,?,?)", (p['student_prn'], p['event_id'], "CERT-"+str(uuid.uuid4())[:8].upper(), now()))
+        db.commit()
+        return f"<div style='font-family:sans-serif;text-align:center;padding:40px'><h2 style='color:blue'>✅ EXIT DONE + Certificate Issued</h2><p>Pass: {pass_code}</p><a href='/scan' style='background:#001432;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px'>Next Scan →</a></div>"
+    return redirect('/scan')
 @app.route('/logout')
 def logout(): session.clear(); return redirect('/')

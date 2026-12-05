@@ -1,17 +1,11 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher - Event Control</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body><header><div class="header-inner"><b>Teacher Panel - {{ user.name }}</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher Panel</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body><header><div class="header-inner"><b>Teacher - {{ user.name }} ({{ user.department }})</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
 <div class="section">
-<div class="card"><h3>Event Entry / Exit Control</h3><p>Sirf Teacher & Admin hi ye list dekh sakte hai. Student ko ye nahi dikhega.</p></div>
-{% for p in passes %}
-<div class="card"><b>{{ p.name }} ({{ p.student_prn }})</b><p>Event: {{ p.title }} | Pass: {{ p.pass_code }} | Status: <b>{{ p.status }}</b></p><p>Entry: {{ p.entry_time or 'Not Entered' }} | Exit: {{ p.exit_time or '-' }}</p>
-<article class="card">
-  <h3>👨‍🏫 Teacher Login</h3><p>Event Entry / Exit manage kare</p>
-  <form action="/teacher-login" method="POST">
-    <input name="username" placeholder="Username - try teacher1" required>
-    <input name="password" type="password" placeholder="Password - try teach123" required>
-    <button class="btn btn-primary" type="submit">Teacher Login →</button>
-  </form>
-</article>
-<div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Mark Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Mark Exit</a></div></div>
-{% endfor %}
+<div class="card"><h3>📢 Announcement Daalo</h3><form action="/add-announcement" method="POST"><input name="title" placeholder="Title" required><input name="message" placeholder="Message" required><button class="btn btn-primary">Post Announcement</button></form></div>
+<h3>🎟️ Entry / Exit Control - Sirf Teacher/Admin</h3>
+{% for p in passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>Pass: {{ p.pass_code }} | Status: <b>{{ p.status }}</b> | Volunteer: {{ 'Yes' if p.is_volunteer else 'No' }}<br>Entry: {{ p.entry_time or '-' }} | Exit: {{ p.exit_time or '-' }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Exit + Certificate</a></div></div>{% endfor %}
+<h3>🙋 Volunteers List</h3>
+{% for v in volunteers %}<div class="card"><b>{{ v.name }} - {{ v.title }}</b><p>Role: {{ v.role }}</p></div>{% endfor %}
+<h3>⭐ Feedbacks</h3>
+{% for f in feedbacks %}<div class="card"><b>{{ f.name }} - {{ f.title }} - {{ f.rating }}/5 ⭐</b><p>{{ f.comment }}</p></div>{% endfor %}
 </div></body></html>

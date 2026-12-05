@@ -1,0 +1,10 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pass QR - {{ p.title }}</title></head>
+<body style="font-family:sans-serif;text-align:center;padding:20px;background:#f5f5f5">
+<div style="max-width:400px;margin:auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 5px 20px #ccc">
+  <h2 style="color:#001432">JSPM JIMS</h2><h3>{{ p.title }}</h3>
+  <p><b>{{ p.name }}</b> ({{ p.prn }})<br>📅 {{ p.date }} | 📍 {{ p.venue }}<br>Status: <b style="color:green">{{ p.status }}</b></p>
+  <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data={{ p.pass_code }}" style="width:260px;height:260px">
+  <h3 style="letter-spacing:2px">{{ p.pass_code }}</h3>
+  <p style="font-size:12px">Gate pe Teacher ko ye QR dikhao</p>
+  <p style="font-size:11px">Developed by: {{ developers_text }}</p>
+</div></body></html>

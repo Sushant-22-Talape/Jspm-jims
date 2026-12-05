@@ -156,6 +156,42 @@ def add_announcement():
 def add_sponsor():
     if session.get('role')!='admin': return redirect('/')
     db=get_db(); db.execute("INSERT INTO sponsors (event_id, sponsor_name, amount, contact) VALUES (?,?,?,?)", (request.form.get('event_id'), request.form.get('sponsor_name'), request.form.get('amount'), request.form.get('contact'))); db.commit(); return redirect('/dashboard')
+@app.route('/register')
+def register_page():
+    return render_template('register.html')
+
+@app.route('/register', methods=['POST'])
+def register():
+    db = get_db()
+    name = request.form.get('name')
+    phone = request.form.get('phone')
+    course = request.form.get('course')
+    year = request.form.get('year')
+    password = request.form.get('password')
+    email = request.form.get('email')
+
+    # PRN Auto-Generate - JIMS + number
+    count = db.execute("SELECT COUNT(*) as c FROM students").fetchone()['c']
+    prn = f"JIMS{str(count+1).zfill(3)}"  # JIMS003, JIMS004...
+
+    try:
+        db.execute("INSERT INTO students (prn, name, password, course, phone, year) VALUES (?,?,?,?,?,?)", (prn, name, password, course, phone, year))
+        db.commit()
+        # Registration ke baad usko uska ID dikhao
+        return f"""
+        <div style="font-family:sans-serif;max-width:400px;margin:40px auto;text-align:center;border:2px solid green;padding:20px;border-radius:12px">
+        <h2 style="color:green">✅ Registration Successful!</h2>
+        <p>Welcome, <b>{name}</b></p>
+        <div style="background:#f0f0f0;padding:15px;border-radius:10px;font-size:18px">
+        <b>Your Student ID (PRN): {prn}</b><br>
+        <b>Your Password: {password}</b><br>
+        <small>Ye ID yaad rakh, isi se login hoga</small>
+        </div>
+        <br><a href="/" style="background:#001432;color:white;padding:12px 20px;text-decoration:none;border-radius:8px">Ab Login Karo →</a>
+        </div>
+        """
+    except Exception as e:
+        return f"<h3>Ye naam/phone pehle se hai! <a href='/register'>Wapas Try Karo</a></h3> Error: {e}"
 
 @app.route('/logout')
 def logout(): session.clear(); return redirect('/')

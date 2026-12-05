@@ -176,5 +176,54 @@ def register():
     except Exception as e:
         return f"<h3>Ye naam/phone pehle se hai! <a href='/register'>Wapas Try Karo</a></h3> Error: {e}"
 
+# --- ADMIN ONLY - ERASE DATA ---
+@app.route('/admin/delete-event/<int:event_id>')
+def delete_event(event_id):
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db()
+    db.execute("DELETE FROM passes WHERE event_id=?", (event_id,))
+    db.execute("DELETE FROM volunteers WHERE event_id=?", (event_id,))
+    db.execute("DELETE FROM feedbacks WHERE event_id=?", (event_id,))
+    db.execute("DELETE FROM certificates WHERE event_id=?", (event_id,))
+    db.execute("DELETE FROM sponsors WHERE event_id=?", (event_id,))
+    db.execute("DELETE FROM events WHERE id=?", (event_id,))
+    db.commit(); return redirect('/dashboard')
+
+@app.route('/admin/delete-pass/<int:pass_id>')
+def delete_pass(pass_id):
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db(); db.execute("DELETE FROM passes WHERE id=?", (pass_id,)); db.commit(); return redirect('/dashboard')
+
+@app.route('/admin/delete-student/<int:student_id>')
+def delete_student(student_id):
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db()
+    s=db.execute("SELECT prn FROM students WHERE id=?", (student_id,)).fetchone()
+    if s:
+        db.execute("DELETE FROM passes WHERE student_prn=?", (s['prn'],))
+        db.execute("DELETE FROM volunteers WHERE student_prn=?", (s['prn'],))
+        db.execute("DELETE FROM certificates WHERE student_prn=?", (s['prn'],))
+        db.execute("DELETE FROM feedbacks WHERE student_prn=?", (s['prn'],))
+        db.execute("DELETE FROM students WHERE id=?", (student_id,))
+        db.commit()
+    return redirect('/dashboard')
+
+@app.route('/admin/delete-announcement/<int:ann_id>')
+def delete_announcement(ann_id):
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db(); db.execute("DELETE FROM announcements WHERE id=?", (ann_id,)); db.commit(); return redirect('/dashboard')
+
+@app.route('/admin/clear-all-passes')
+def clear_all_passes():
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db(); db.execute("DELETE FROM passes"); db.execute("DELETE FROM entry_logs"); db.commit(); return redirect('/dashboard')
+
+@app.route('/admin/reset-all-data')
+def reset_all_data():
+    if session.get('role')!='admin': return redirect('/')
+    db=get_db()
+    db.execute("DELETE FROM passes"); db.execute("DELETE FROM volunteers"); db.execute("DELETE FROM feedbacks"); db.execute("DELETE FROM certificates"); db.execute("DELETE FROM entry_logs"); db.execute("DELETE FROM sponsors"); db.execute("DELETE FROM events"); db.execute("DELETE FROM announcements")
+    db.commit(); return redirect('/dashboard')
+
 @app.route('/logout')
 def logout(): session.clear(); return redirect('/')

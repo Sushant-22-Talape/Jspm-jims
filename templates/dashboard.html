@@ -1,16 +1,15 @@
 <!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
-<body><header><div class="header-inner"><b>JSPM JIMS - Dashboard</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
+<body><header><div class="header-inner"><b>JSPM JIMS</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
 <div class="section">
 {% if role=='student' %}
-<div class="card"><h3>Welcome, {{ user.name }} 👋</h3><p>PRN: {{ user.prn }} | Course: {{ user.course }}</p></div>
-<h3>Upcoming Events</h3>
-{% for e in events %}<div class="card"><h3>{{ e.title }}</h3><p>📅 {{ e.date }} | 📍 {{ e.venue }}<br>{{ e.description }}</p><a href="/confirm-event/{{ e.id }}" class="btn btn-primary">Confirm & Get Pass 🎟️</a></div>{% endfor %}
-<h3>My Event Passes</h3>
-{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}</h3><p>Pass Code: <b>{{ p.pass_code }}</b><br>Status: {{ p.status }}<br>Gate pe ye code dikhana hai</p></div>{% endfor %}
+<div class="card"><h3>Welcome, {{ user.name }} 👋</h3><p>{{ user.prn }} | {{ user.course }} | Year: {{ user.year }}</p></div>
+<h3>📢 Announcements</h3>{% for a in announcements %}<div class="card"><b>{{ a.title }}</b><p>{{ a.message }}</p></div>{% endfor %}
+<h3>🎉 Events</h3>{% for e in events %}<div class="card"><h3>{{ e.title }} - {{ e.category }}</h3><p>Club: {{ e.club_name }} | 📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><div class="grid2"><a href="/confirm-event/{{ e.id }}" class="btn btn-primary">Get Pass 🎟️</a><a href="/join-volunteer/{{ e.id }}" class="btn btn-secondary">Join as Volunteer 🙋</a></div></div>{% endfor %}
+<h3>My Passes</h3>{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}</h3><p>Pass: <b>{{ p.pass_code }}</b> | Status: {{ p.status }}</p><form action="/give-feedback/{{ p.event_id }}" method="POST"><input name="rating" placeholder="Rating 1-5" required><input name="comment" placeholder="Feedback"><button class="btn btn-primary">Send Feedback</button></form></div>{% endfor %}
+<h3>🏆 My Certificates</h3>{% for c in my_certs %}<div class="card"><b>{{ c.title }}</b><p>Cert Code: {{ c.cert_code }} | Issued: {{ c.issued_at }}</p></div>{% endfor %}
 {% endif %}
 {% if role=='admin' %}
-<div class="card"><h3>Admin - Create Event</h3><form action="/create-event" method="POST"><input name="title" placeholder="Event Title" required><input name="date" placeholder="Date - 20-12-2026" required><input name="venue" placeholder="Venue" required><input name="description" placeholder="Description"><button class="btn btn-primary">Create Event</button></form></div>
-<h3>All Passes - Entry / Exit</h3>
-{% for p in all_passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>Pass: {{ p.pass_code }} | Status: {{ p.status }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">Exit</a></div></div>{% endfor %}
+<div class="card"><h3>Create Event + Club + Sponsor</h3><form action="/create-event" method="POST"><input name="title" placeholder="Event Title" required><input name="category" placeholder="Cultural / Technical / Sports"><input name="date" placeholder="Date"><input name="venue" placeholder="Venue"><input name="max_seats" placeholder="Max Seats - 100"><input name="club_id" placeholder="Club ID - 1 Cultural, 2 Tech, 3 Sports"><input name="description" placeholder="Description"><button class="btn btn-primary">Create Event</button></form><br><form action="/add-sponsor" method="POST"><input name="event_id" placeholder="Event ID"><input name="sponsor_name" placeholder="Sponsor Name"><input name="amount" placeholder="Amount"><input name="contact" placeholder="Contact"><button class="btn btn-secondary">Add Sponsor</button></form></div>
+<h3>All Passes</h3>{% for p in all_passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>{{ p.pass_code }} | {{ p.status }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">Exit</a></div></div>{% endfor %}
 {% endif %}
 </div></body></html>

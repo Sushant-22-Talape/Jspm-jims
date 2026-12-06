@@ -5,7 +5,7 @@ app = Flask(__name__)
 app.secret_key = "jspm-jims-123"
 DATABASE = "jspm.db"
 
-# --- DYNAMIC DEVELOPERS NAME - Yaha se badloge toh pura website auto update hoga ---
+# --- DYNAMIC DEVELOPERS NAME ---
 DEVELOPERS = ["Sushant Talape", "Om Lande"]
 DEVELOPERS_TEXT = "Sushant Talape & Om Lande"
 
@@ -48,8 +48,8 @@ def init_db():
     db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id, club_name) VALUES ('Tech Hackathon','Technical','2026-12-22','Seminar Hall','24Hr Coding',100,2,'Tech Club')")
     db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id, club_name) VALUES ('Sports Day','Sports','2026-12-25','Ground','Cricket Tournament',150,3,'Sports Club')")
     db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id, club_name) VALUES ('DJ Night + Fashion Show','Cultural','2026-12-26','Main Ground','DJ Night, Fashion Show, Prize Distribution',500,1,'Cultural Club')")
-    db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id, club_name) VALUES ('MBA Mega Placement Drive','Placement','2027-01-05','Seminar Hall','Top Companies - Resume leke aana',150,2,'Placement Cell')")
-    db.execute("INSERT OR IGNORE INTO announcements (title, message, by_role, created_at) VALUES ('Welcome','Fest ki entry ke liye Pass compulsory hai','admin',?)", (now(),))
+    db.execute("INSERT OR IGNORE INTO events (title, category, date, venue, description, max_seats, club_id, club_name) VALUES ('MBA Mega Placement Drive','Placement','2027-01-05','Seminar Hall','Top Companies - Bring Your Resume',150,2,'Placement Cell')")
+    db.execute("INSERT OR IGNORE INTO announcements (title, message, by_role, created_at) VALUES ('Welcome','Entry Pass is compulsory for Fest entry','admin',?)", (now(),))
     db.commit(); db.close()
 init_db()
 
@@ -163,9 +163,9 @@ def register():
     count = db.execute("SELECT COUNT(*) as c FROM students").fetchone()['c']; prn = f"JIMS{str(count+1).zfill(3)}"
     try:
         db.execute("INSERT INTO students (prn, name, password, course, phone, year) VALUES (?,?,?,?,?,?)", (prn, name, password, course, phone, year)); db.commit()
-        return f"""<div style="font-family:sans-serif;max-width:400px;margin:40px auto;text-align:center;border:2px solid green;padding:20px;border-radius:12px"><h2 style="color:green">✅ Registration Successful!</h2><p>Welcome, <b>{name}</b></p><div style="background:#f0f0f0;padding:15px;border-radius:10px;font-size:18px"><b>Your Student ID (PRN): {prn}</b><br><b>Your Password: {password}</b><br><small>Ye ID yaad rakh, isi se login hoga</small></div><br><a href="/" style="background:#001432;color:white;padding:12px 20px;text-decoration:none;border-radius:8px">Ab Login Karo →</a><p style="font-size:12px;margin-top:12px">Developed by: {DEVELOPERS_TEXT}</p></div>"""
+        return f"""<div style="font-family:sans-serif;max-width:400px;margin:40px auto;text-align:center;border:2px solid green;padding:20px;border-radius:12px"><h2 style="color:green">✅ Registration Successful!</h2><p>Welcome, <b>{name}</b></p><div style="background:#f0f0f0;padding:15px;border-radius:10px;font-size:18px"><b>Your Student ID (PRN): {prn}</b><br><b>Your Password: {password}</b><br><small>Remember this ID, you will login with this</small></div><br><a href="/" style="background:#001432;color:white;padding:12px 20px;text-decoration:none;border-radius:8px">Login Now →</a><p style="font-size:12px;margin-top:12px">Developed by: {DEVELOPERS_TEXT}</p></div>"""
     except Exception as e:
-        return f"<h3>Ye naam/phone pehle se hai! <a href='/register'>Wapas Try Karo</a></h3> Error: {e}"
+        return f"<h3>This name/phone already exists! <a href='/register'>Try Again</a></h3> Error: {e}"
 
 # --- ADMIN ONLY - ERASE DATA ---
 @app.route('/admin/delete-event/<int:event_id>')
@@ -228,5 +228,23 @@ def scan_action(pass_code, action):
         db.commit()
         return f"<div style='font-family:sans-serif;text-align:center;padding:40px'><h2 style='color:blue'>✅ EXIT DONE + Certificate Issued</h2><p>Pass: {pass_code}</p><a href='/scan' style='background:#001432;color:#fff;padding:12px 20px;text-decoration:none;border-radius:8px'>Next Scan →</a></div>"
     return redirect('/scan')
+
+# --- CERTIFICATE DOWNLOAD - EXIT KE BAAD AUTO UNLOCK ---
+@app.route('/certificate/<int:event_id>')
+def certificate(event_id):
+    if session.get('role') != 'student':
+        return redirect('/')
+    db = get_db()
+    prn = session['user']['prn']
+    cert = db.execute("SELECT * FROM certificates WHERE student_prn=? AND event_id=?", (prn, event_id)).fetchone()
+    if not cert:
+        return "<h3 style='font-family:sans-serif;text-align:center;margin-top:50px'>⏳ Certificate Not Ready Yet.<br>Please get your Exit marked by Teacher, then certificate will be available.<br><br><a href='/dashboard'>Back to Dashboard</a></h3>"
+    student = db.execute("SELECT * FROM students WHERE prn=?", (prn,)).fetchone()
+    event = db.execute("SELECT * FROM events WHERE id=?", (event_id,)).fetchone()
+    return render_template('certificate.html', student=student, event=event, cert=cert, developers=DEVELOPERS, developers_text=DEVELOPERS_TEXT)
+
 @app.route('/logout')
 def logout(): session.clear(); return redirect('/')
+
+if __name__ == '__main__':
+    app.run(debug=True)

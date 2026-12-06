@@ -1,11 +1,33 @@
-<!DOCTYPE html><a href="/scan" style="background:#B6191A;color:#fff;padding:14px 20px;text-decoration:none;border-radius:10px;font-weight:700;display:block;text-align:center;margin-bottom:15px">📷 QR Scan Karke Entry / Exit Karo</a><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher Panel</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Teacher Panel</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
 <body><header><div class="header-inner"><b>Teacher - {{ user.name }} ({{ user.department }})</b><a href="/logout" style="color:#B6191A;font-weight:700">Logout</a></div></header>
 <div class="section">
-<div class="card"><h3>📢 Announcement Daalo</h3><form action="/add-announcement" method="POST"><input name="title" placeholder="Title" required><input name="message" placeholder="Message" required><button class="btn btn-primary">Post Announcement</button></form></div>
-<h3>🎟️ Entry / Exit Control - Sirf Teacher/Admin</h3>
-{% for p in passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>Pass: {{ p.pass_code }} | Status: <b>{{ p.status }}</b> | Volunteer: {{ 'Yes' if p.is_volunteer else 'No' }}<br>Entry: {{ p.entry_time or '-' }} | Exit: {{ p.exit_time or '-' }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Exit + Certificate</a></div></div>{% endfor %}
+
+<a href="/scan" style="background:#B6191A;color:#fff;padding:14px 20px;text-decoration:none;border-radius:10px;font-weight:700;display:block;text-align:center;margin-bottom:15px">📷 Scan QR to Mark Entry / Exit</a>
+
+<div class="card"><h3>📢 Post Announcement</h3><form action="/add-announcement" method="POST"><input name="title" placeholder="Title" required><input name="message" placeholder="Message" required><button class="btn btn-primary">Post Announcement</button></form></div>
+
+<h3>🎟️ Entry / Exit Control - Teacher / Admin Only</h3>
+<p style="font-size:13px;color:#555;margin-top:-8px">Click <b>Exit + Certificate</b> after the event ends - Certificate will be auto-issued to the student.</p>
+{% for p in passes %}
+<div class="card">
+  <b>{{ p.name }} - {{ p.title }}</b>
+  <p>Pass: {{ p.pass_code }} | Status: <b style="color:{% if p.status=='EXITED' %}green{% elif p.status=='ENTERED' %}#B6191A{% else %}#333{% endif %}">{{ p.status }}</b> | Volunteer: {{ 'Yes' if p.is_volunteer else 'No' }}<br>Entry: {{ p.entry_time or '-' }} | Exit: {{ p.exit_time or '-' }}</p>
+  <div class="grid2">
+    <a href="/mark-entry/{{ p.id }}" class="btn btn-primary">✅ Entry</a>
+    <a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">🚪 Exit + Certificate</a>
+  </div>
+  {% if p.status == 'EXITED' %}
+  <p style="color:green;font-size:13px;font-weight:700;margin-top:8px">✅ Certificate Issued to Student</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p>No passes yet.</p></div>
+{% endfor %}
+
 <h3>🙋 Volunteers List</h3>
-{% for v in volunteers %}<div class="card"><b>{{ v.name }} - {{ v.title }}</b><p>Role: {{ v.role }}</p></div>{% endfor %}
+{% for v in volunteers %}<div class="card"><b>{{ v.name }} - {{ v.title }}</b><p>Role: {{ v.role }}</p></div>{% else %}<div class="card"><p>No volunteers yet.</p></div>{% endfor %}
+
 <h3>⭐ Feedbacks</h3>
-{% for f in feedbacks %}<div class="card"><b>{{ f.name }} - {{ f.title }} - {{ f.rating }}/5 ⭐</b><p>{{ f.comment }}</p></div>{% endfor %}
+{% for f in feedbacks %}<div class="card"><b>{{ f.name }} - {{ f.title }} - {{ f.rating }}/5 ⭐</b><p>{{ f.comment }}</p></div>{% else %}<div class="card"><p>No feedback yet.</p></div>{% endfor %}
+
 </div></body></html>

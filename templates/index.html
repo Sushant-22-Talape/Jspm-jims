@@ -48,9 +48,9 @@
   <nav id="mobile-nav-drawer">
     <a href="#about-us">ℹ️ About Us</a>
     <a href="#contact-us">📞 Contact Us</a>
-    <a href="#student-login" style="background:#001432;color:#fff">🎓 Student Login</a>
-    <a href="#teacher-login" style="background:#fff;border:1.5px solid #001432">👨‍🏫 Teacher Login</a>
-    <a href="#admin-login" style="background:#B6191A;color:#fff">🛡️ Admin Login</a>
+    <a href="javascript:void(0)" onclick="showLogin('student-login')" style="background:#001432;color:#fff">🎓 Student Login</a>
+    <a href="javascript:void(0)" onclick="showLogin('teacher-login')" style="background:#fff;border:1.5px solid #001432">👨‍🏫 Teacher Login</a>
+    <a href="javascript:void(0)" onclick="showLogin('admin-login')" style="background:#B6191A;color:#fff">🛡️ Admin Login</a>
     <a href="/register" style="background:#FFD700;color:#000">📝 New Student? Register Here</a>
   </nav>
 </header>
@@ -109,10 +109,10 @@
     </div>
   </section>
 
-  <!-- LOGIN FORMS - SIRF DOT SE AAYEGA USER YAHA, MAIN BODY ME BUTTON NAHI HAI -->
-  <section class="section">
+  <!-- LOGIN FORMS - PEHLE SE CHHUPE HUE, SIRF DOT SE KHULENGE -->
+  <section class="section" id="login-section" style="display:none">
     <h2 class="font-display" style="font-size:24px;color:#001432">Campus Portals</h2>
-    <article class="card" id="student-login">
+    <article class="card login-box" id="student-login" style="display:none">
       <h3>🎓 Student Login</h3><p>Events, Pass, Volunteer & Certificate</p>
       <form action="/student-login" method="POST">
         <input name="prn" placeholder="Enter Your PRN / Student ID" required>
@@ -121,7 +121,7 @@
       </form>
       <p style="font-size:12px;text-align:center;margin-top:8px">Naya student ho? <a href="/register"><b>Register Karo</b></a></p>
     </article>
-    <article class="card" id="teacher-login">
+    <article class="card login-box" id="teacher-login" style="display:none">
       <h3>👨‍🏫 Teacher Login</h3><p>Event Entry / Exit manage kare</p>
       <form action="/teacher-login" method="POST">
         <input name="username" placeholder="Username" required>
@@ -129,7 +129,7 @@
         <button class="btn btn-primary" type="submit">Teacher Login →</button>
       </form>
     </article>
-    <article class="card" id="admin-login">
+    <article class="card login-box" id="admin-login" style="display:none">
       <h3>🛡️ Admin Login</h3><p>Faculty & office administration</p>
       <form action="/admin-login" method="POST">
         <input name="username" placeholder="Username" required>
@@ -150,7 +150,7 @@
 </main>
 <footer>
   <div style="display:flex;align-items:center;gap:10px"><img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png" alt="JSPM" style="width:44px;height:44px;object-fit:contain;background:#fff;padding:3px;border-radius:8px"><div><b style="color:#fff">JSPM JIMS</b><br>Together Towards A Brighter Tomorrow.</div></div>
-  <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="#student-login">Student Login</a><a href="/register">Register</a></div>
+  <div><a href="#about-us">About Us</a><a href="#contact-us">Contact Us</a><a href="javascript:void(0)" onclick="showLogin('student-login')">Student Login</a><a href="/register">Register</a></div>
   <div style="border-top:1px solid #555;padding-top:14px;text-align:center">
     <div style="font-size:13px;font-weight:700;color:#fff">Developed by: <span id="dev-names" style="color:#FFD700"></span><span style="color:#FFD700">|</span></div>
     <div style="font-size:11px;color:#ccc;margin-top:5px">{{ developers_text }} • JSPM JIMS</div>
@@ -175,6 +175,16 @@ let timer = setInterval(()=>{
   fill.style.width = p + '%';
   ltext.innerText = 'Loading... ' + p + '%';
 }, 120);
+
+// LOGIN SIRF DOT SE KHULEGA - BAHAR NAHI DIKHEGA
+function showLogin(id){
+  document.getElementById('mobile-nav-drawer').classList.remove('open');
+  document.getElementById('login-section').style.display = 'block';
+  document.querySelectorAll('.login-box').forEach(b => b.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.getElementById('login-section').scrollIntoView({behavior:'smooth'});
+}
+
 const devText = {{ developers_text|tojson }};
 let i = 0;
 let el = document.getElementById('dev-names');

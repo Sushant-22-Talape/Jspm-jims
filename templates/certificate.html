@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificate - {{ student.name }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@700&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+body{font-family:'Lato',sans-serif;background:#eee;margin:0;padding:20px;text-align:center}
+#certificate{width:800px;max-width:100%;margin:0 auto;background:#fff;border:12px double #B6191A;padding:35px 40px;box-sizing:border-box}
+.top{display:flex;justify-content:space-between;align-items:center}
+.top img{width:70px;height:70px;object-fit:contain}
+.top h2{font-family:'Libre Baskerville',serif;color:#001432;margin:0;font-size:22px}
+.top p{margin:2px 0;color:#B6191A;font-weight:700;font-size:12px;letter-spacing:1px}
+.gold{height:4px;background:linear-gradient(90deg,#B6191A,#FFD700,#B6191A);margin:15px 0}
+h1{font-family:'Libre Baskerville',serif;color:#B6191A;font-size:38px;margin:10px 0;letter-spacing:2px}
+.name{font-family:'Libre Baskerville',serif;font-size:32px;color:#001432;border-bottom:2px solid #FFD700;display:inline-block;padding:0 20px;margin:12px 0}
+.details{font-size:15px;line-height:26px;color:#333;max-width:600px;margin:10px auto}
+.badge{display:inline-block;background:#001432;color:#fff;padding:6px 18px;border-radius:20px;font-size:13px;font-weight:700}
+.sign{display:flex;justify-content:space-between;margin-top:35px;text-align:center}
+.sign span{display:block;border-top:2px solid #333;padding-top:5px;margin-top:30px;min-width:160px}
+.seal{width:85px;height:85px;border:3px solid #B6191A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#B6191A;font-size:11px;transform:rotate(-12deg);margin:10px auto}
+.btn{padding:13px 24px;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;margin:8px}
+</style>
+</head>
+<body>
+<div id="certificate">
+  <div class="top">
+    <img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png">
+    <div><h2>JSPM's Jayawant Institute<br>of Management Studies</h2><p>TATHAWADE, PUNE • AFFILIATED TO SPPU</p></div>
+    <img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png">
+  </div>
+  <div class="gold"></div>
+  <h1>CERTIFICATE</h1>
+  <p style="font-size:14px;color:#555;letter-spacing:2px">OF PARTICIPATION</p>
+  <p style="margin-top:18px">This certificate is proudly presented to</p>
+  <div class="name">{{ student.name }}</div>
+  <p class="details">For successfully participating in <b>{{ event.title }}</b><br>Organized by <b>{{ event.club_name }}</b> at JSPM JIMS, Tathawade, Pune<br>Held on <b>{{ event.date }}</b> at <b>{{ event.venue }}</b></p>
+  <div class="badge">PRN: {{ student.prn }} | Certificate ID: JIMS-{{ event.id }}-{{ student.prn }}</div>
+  <div class="seal">JSPM<br>JIMS<br>★ PUNE ★</div>
+  <div class="sign"><div><b>Event Coordinators</b><span>Sushant Talape & Om Lande</span></div><div><b>Principal</b><span>Principal, JSPM JIMS</span></div></div>
+  <p style="font-size:11px;color:#888;margin-top:15px">Together Towards A Brighter Tomorrow • System Generated Certificate</p>
+</div>
+<br>
+<button class="btn" onclick="downloadCert()" style="background:#B6191A;color:#fff">⬇️ Download Certificate (Image)</button>
+<button class="btn" onclick="window.print()" style="background:#001432;color:#fff">🖨️ Print / Save as PDF</button>
+<a href="/student-dashboard"><button class="btn" style="background:#FFD700">← Back to Dashboard</button></a>
+<script>
+function downloadCert(){
+  html2canvas(document.getElementById('certificate'), {scale:2}).then(canvas=>{
+    let a=document.createElement('a');
+    a.download='JIMS-Certificate-{{ student.prn }}-{{ event.title }}.png';
+    a.href=canvas.toDataURL('image/png'); a.click();
+  });
+}
+</script>
+</body>
+</html>

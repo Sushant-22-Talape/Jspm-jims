@@ -22,6 +22,7 @@ h1{font-family:'Libre Baskerville',serif;color:#B6191A;font-size:38px;margin:10p
 .sign span{display:block;border-top:2px solid #333;padding-top:5px;margin-top:30px;min-width:160px}
 .seal{width:85px;height:85px;border:3px solid #B6191A;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#B6191A;font-size:11px;transform:rotate(-12deg);margin:10px auto}
 .btn{padding:13px 24px;border:none;border-radius:8px;font-weight:700;font-size:15px;cursor:pointer;margin:8px}
+@media print{ body{background:#fff;padding:0} .btn{display:none} #certificate{border:12px double #B6191A} }
 </style>
 </head>
 <body>
@@ -37,15 +38,15 @@ h1{font-family:'Libre Baskerville',serif;color:#B6191A;font-size:38px;margin:10p
   <p style="margin-top:18px">This certificate is proudly presented to</p>
   <div class="name">{{ student.name }}</div>
   <p class="details">For successfully participating in <b>{{ event.title }}</b><br>Organized by <b>{{ event.club_name }}</b> at JSPM JIMS, Tathawade, Pune<br>Held on <b>{{ event.date }}</b> at <b>{{ event.venue }}</b></p>
-  <div class="badge">PRN: {{ student.prn }} | Certificate ID: JIMS-{{ event.id }}-{{ student.prn }}</div>
+  <div class="badge">PRN: {{ student.prn }} | Certificate ID: {{ cert.cert_code }}</div>
   <div class="seal">JSPM<br>JIMS<br>★ PUNE ★</div>
   <div class="sign"><div><b>Event Coordinators</b><span>Sushant Talape & Om Lande</span></div><div><b>Principal</b><span>Principal, JSPM JIMS</span></div></div>
-  <p style="font-size:11px;color:#888;margin-top:15px">Together Towards A Brighter Tomorrow • System Generated Certificate</p>
+  <p style="font-size:11px;color:#888;margin-top:15px">Issued On: {{ cert.issued_at }} • Together Towards A Brighter Tomorrow • System Generated Certificate</p>
 </div>
 <br>
 <button class="btn" onclick="downloadCert()" style="background:#B6191A;color:#fff">⬇️ Download Certificate (Image)</button>
 <button class="btn" onclick="window.print()" style="background:#001432;color:#fff">🖨️ Print / Save as PDF</button>
-<a href="/student-dashboard"><button class="btn" style="background:#FFD700">← Back to Dashboard</button></a>
+<a href="/dashboard"><button class="btn" style="background:#FFD700">← Back to Dashboard</button></a>
 <script>
 function downloadCert(){
   html2canvas(document.getElementById('certificate'), {scale:2}).then(canvas=>{

@@ -6,13 +6,37 @@
   <title>JSPM JIMS — Home</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+  /* --- SPLASH ANIMATION --- */
+  #splash{position:fixed;inset:0;background:#001432;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .6s, visibility .6s}
+  #splash.hide{opacity:0;visibility:hidden}
+  .splash-logo{width:110px;height:110px;background:#fff;border-radius:24px;display:flex;align-items:center;justify-content:center;animation:pop 0.8s ease, float 2s ease-in-out infinite;box-shadow:0 0 40px rgba(182,25,26,.6)}
+  .splash-logo img{width:85px;height:85px;object-fit:contain}
+  @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .splash-title{color:#fff;font-size:26px;font-weight:800;letter-spacing:1px;animation:fadeUp .8s .2s both;text-align:center;padding:0 20px}
+  .splash-sub{color:#FFD700;font-size:13px;font-weight:700;letter-spacing:2px;animation:fadeUp .8s .4s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+  .loader-bar{width:220px;height:6px;background:#ffffff22;border-radius:99px;overflow:hidden}
+  .loader-fill{height:100%;width:0%;background:linear-gradient(90deg,#B6191A,#FFD700);border-radius:99px;transition:width .1s}
+  .loader-text{color:#ccc;font-size:12px}
+  </style>
 </head>
 <body>
+<!-- SPLASH SCREEN -->
+<div id="splash">
+  <div class="splash-logo"><img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png" alt="JSPM"></div>
+  <div class="splash-title">College Event Management System</div>
+  <div class="splash-sub">TOGETHER TOWARDS A BRIGHTER TOMORROW ✨</div>
+  <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  <div class="loader-text" id="loader-text">Loading... 0%</div>
+</div>
+
 <header>
   <div class="header-inner">
     <a href="/" class="logo">
       <div style="background:#fff;padding:3px;border-radius:8px;border:1px solid #eee;display:flex;align-items:center;justify-content:center"><img src="https://pif.org.in/assets/Images/Partner/Academic/JSPM.png" alt="JSPM JIMS Official Logo" style="width:52px;height:52px;object-fit:contain"></div>
-      <div><b>JSPM JIMS</b><span>Pune Campus</span></div>
+      <div><b>College Event Management System</b><span>JSPM JIMS • Pune Campus</span></div>
     </a>
     <button onclick="document.getElementById('mobile-nav-drawer').classList.toggle('open')" style="width:40px;height:40px;border:1px solid #ccc;background:#fff;border-radius:8px">☰</button>
   </div>
@@ -138,6 +162,19 @@
   </div>
 </footer>
 <script>
+// SPLASH ANIMATION
+let p = 0;
+let fill = document.getElementById('loader-fill');
+let ltext = document.getElementById('loader-text');
+let timer = setInterval(()=>{
+  p += Math.floor(Math.random()*12)+5;
+  if(p >= 100){ p = 100; clearInterval(timer);
+    setTimeout(()=>{ document.getElementById('splash').classList.add('hide'); }, 400);
+  }
+  fill.style.width = p + '%';
+  ltext.innerText = 'Loading... ' + p + '%';
+}, 120);
+
 // Full Dynamic Name - app.py se aayega
 const devText = {{ developers_text|tojson }};
 let i = 0;

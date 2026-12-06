@@ -20,7 +20,7 @@
   .loader-bar{width:220px;height:6px;background:#ffffff22;border-radius:99px;overflow:hidden}
   .loader-fill{height:100%;width:0%;background:linear-gradient(90deg,#B6191A,#FFD700);border-radius:99px;transition:width .1s}
   .loader-text{color:#ccc;font-size:12px}
-  /* DOT MENU - SAARA LOGIN ISI ME */
+  /* DOT MENU - ALL LOGIN INSIDE THIS */
   #mobile-nav-drawer{display:none;background:#fff;padding:14px;border-top:1px solid #eee;flex-direction:column;gap:10px}
   #mobile-nav-drawer.open{display:flex}
   #mobile-nav-drawer a{color:#001432;text-decoration:none;font-weight:700;font-size:14px;padding:10px 12px;background:#f4f4f4;border-radius:8px;display:block}
@@ -44,7 +44,7 @@
     </a>
     <button onclick="document.getElementById('mobile-nav-drawer').classList.toggle('open')" style="width:40px;height:40px;border:1px solid #ccc;background:#fff;border-radius:8px;font-size:18px">☰</button>
   </div>
-  <!-- SAB LOGIN SIRF DOT KE ANDAR -->
+  <!-- ALL LOGIN ONLY INSIDE DOT MENU -->
   <nav id="mobile-nav-drawer">
     <a href="#about-us">ℹ️ About Us</a>
     <a href="#contact-us">📞 Contact Us</a>
@@ -58,7 +58,7 @@
   <section class="hero">
     <img src="https://www.collegebatch.com/static/clg-gallery/jayawant-institute-of-management-studies-pune-301472.webp" alt="JSPM JIMS Campus - Tathawade Pune" style="width:100%;height:230px;object-fit:cover;border-radius:12px">
     <div><span class="tag">JSPM • Jayawant Institute of Management Studies</span><h1>Together Towards A Brighter Tomorrow.</h1><p>Official academic portal for students, faculty, and prospective applicants at JSPM JIMS, Tathawade, Pune.</p>
-    <p style="font-size:13px;background:#FFF3CD;padding:10px;border-radius:8px">👆 Login karne ke liye upar <b>☰ Dot</b> pe click karo</p></div>
+    <p style="font-size:13px;background:#FFF3CD;padding:10px;border-radius:8px">👆 To Login, click on the <b>☰ Menu</b> above</p></div>
   </section>
 
   <section class="section">
@@ -66,13 +66,13 @@
     {% for a in announcements %}
     <div class="card" style="border-left:4px solid #B6191A"><b>{{ a.title }}</b><p>{{ a.message }}</p><small>By {{ a.by_role }} | {{ a.created_at }}</small></div>
     {% else %}
-    <div class="card"><p>Abhi koi announcement nahi hai. Fest ki entry ke liye Pass compulsory hai.</p></div>
+    <div class="card"><p>No announcements yet. Entry pass is mandatory for fest entry.</p></div>
     {% endfor %}
   </section>
 
   <section class="section">
     <h2 class="font-display" style="font-size:24px;color:#001432">🎉 Upcoming Events - JIMS Fest</h2>
-    <p style="font-size:13px">Pass ke liye ☰ Dot se Login karo → Event Confirm karo → Pass milega</p>
+    <p style="font-size:13px">Login from ☰ Menu → Confirm Event → Get Your Pass</p>
     {% for e in events %}
     <div class="card" style="border-left:5px solid #B6191A">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -81,10 +81,10 @@
       </div>
       <h3 style="margin:10px 0 5px">{{ e.title }}</h3>
       <p style="font-size:13px">🏛️ Club: {{ e.club_name }}<br>📍 Venue: {{ e.venue }}<br>💺 Seats: {{ e.max_seats }}<br>{{ e.description }}</p>
-      <p style="font-size:12px;background:#f4f4f4;padding:8px;border-radius:8px;text-align:center">🎟️ Pass ke liye upar <b>☰</b> se Login karo</p>
+      <p style="font-size:12px;background:#f4f4f4;padding:8px;border-radius:8px;text-align:center">🎟️ For Pass, Login from <b>☰ Menu</b> above</p>
     </div>
     {% else %}
-    <div class="card"><p>Abhi koi event nahi hai.</p></div>
+    <div class="card"><p>No events available right now.</p></div>
     {% endfor %}
   </section>
 
@@ -109,7 +109,7 @@
     </div>
   </section>
 
-  <!-- LOGIN FORMS - PEHLE SE CHHUPE HUE, SIRF DOT SE KHULENGE -->
+  <!-- LOGIN FORMS - HIDDEN BY DEFAULT, ONLY OPEN FROM DOT MENU -->
   <section class="section" id="login-section" style="display:none">
     <h2 class="font-display" style="font-size:24px;color:#001432">Campus Portals</h2>
     <article class="card login-box" id="student-login" style="display:none">
@@ -119,10 +119,10 @@
         <input name="password" type="password" placeholder="Password" required>
         <button class="btn btn-primary" type="submit">Student Login →</button>
       </form>
-      <p style="font-size:12px;text-align:center;margin-top:8px">Naya student ho? <a href="/register"><b>Register Karo</b></a></p>
+      <p style="font-size:12px;text-align:center;margin-top:8px">New student? <a href="/register"><b>Register Here</b></a></p>
     </article>
     <article class="card login-box" id="teacher-login" style="display:none">
-      <h3>👨‍🏫 Teacher Login</h3><p>Event Entry / Exit manage kare</p>
+      <h3>👨‍🏫 Teacher Login</h3><p>Manage Event Entry / Exit</p>
       <form action="/teacher-login" method="POST">
         <input name="username" placeholder="Username" required>
         <input name="password" type="password" placeholder="Password" required>
@@ -130,7 +130,7 @@
       </form>
     </article>
     <article class="card login-box" id="admin-login" style="display:none">
-      <h3>🛡️ Admin Login</h3><p>Faculty & office administration</p>
+      <h3>🛡️ Admin Login</h3><p>Faculty & Office Administration</p>
       <form action="/admin-login" method="POST">
         <input name="username" placeholder="Username" required>
         <input name="password" type="password" placeholder="Password" required>
@@ -138,14 +138,52 @@
       </form>
     </article>
   </section>
+
   <section class="section about" id="about-us">
     <h2 class="font-display" style="font-size:24px;color:#001432">About Us</h2>
-    <p style="font-size:14px;line-height:22px">Jayawant Institute of Management Studies (JIMS), under JSPM, offers AICTE-approved MBA and MCA programs affiliated with Savitribai Phule Pune University.</p>
+    <p style="font-size:13px;background:#FFF3CD;padding:10px;border-radius:8px;text-align:center">⏱️ <b>10 Minute Tour</b> - Scroll down and explore our complete story 👇</p>
+    <img src="https://www.collegebatch.com/static/clg-gallery/jayawant-institute-of-management-studies-pune-301472.webp" style="width:100%;height:200px;object-fit:cover;border-radius:12px;margin:12px 0">
+    <h3>🎓 1. Who Are We?</h3>
+    <p style="font-size:14px;line-height:22px"><b>College Event Management System</b> is the official digital platform of <b>JSPM's Jayawant Institute of Management Studies (JIMS), Tathawade, Pune</b>. JIMS has been educating students since 2007, offering AICTE-approved MBA & MCA programs affiliated with Savitribai Phule Pune University.</p>
+    <h3 style="margin-top:18px">😩 2. What Was The Problem Earlier?</h3>
+    <div class="card"><p style="font-size:13px;line-height:22px">❌ Long queues for entry in fests<br>❌ Paper passes getting lost, duplicate entries<br>❌ No proper record of who entered and who left<br>❌ 1-2 months waiting for certificates<br>❌ Teachers had to maintain manual entry registers</p></div>
+    <h3 style="margin-top:18px">✅ 3. What Did We Build?</h3>
+    <p style="font-size:14px;line-height:22px">We brought everything into one single website. Now a student just needs to <b>Login from the Menu > View Event > Confirm</b> - and the <b>Digital Pass is ready!</b></p>
+    <div class="grid2">
+      <div class="card" style="text-align:center">🎉<br><b>Events</b><br><span style="font-size:12px">Fest, Cultural, Sports, Workshop</span></div>
+      <div class="card" style="text-align:center">🎟️<br><b>Digital Pass</b><br><span style="font-size:12px">No Paper, No Queue</span></div>
+      <div class="card" style="text-align:center">✅<br><b>Entry / Exit</b><br><span style="font-size:12px">Secure check-in by Teacher</span></div>
+      <div class="card" style="text-align:center">🏆<br><b>Certificate</b><br><span style="font-size:12px">Participation in 1 click</span></div>
+    </div>
+    <h3 style="margin-top:18px">🔄 4. How Does The System Work?</h3>
+    <div class="card" style="border-left:4px solid #B6191A"><p style="font-size:13px;line-height:22px"><b>Step 1:</b> Admin creates an event - Dance, Singing, Hackathon<br><b>Step 2:</b> Student logs in and confirms participation<br><b>Step 3:</b> Digital Pass is generated instantly<br><b>Step 4:</b> Teacher verifies entry at the gate<br><b>Step 5:</b> Certificate is issued after the event</p></div>
+    <h3 style="margin-top:18px">🕰️ 5. Our Journey</h3>
+    <div class="card"><p style="font-size:13px;line-height:24px"><b>2007 -</b> JIMS Established, Tathawade<br><b>2010 -</b> First Mega Cultural Fest<br><b>2018 -</b> 50,000+ JSPM Students Family<br><b>2024 -</b> Thought of going Digital<br><b>2026 -</b> This Event Management System Launched 🚀</p></div>
+    <img src="https://images.shiksha.com/mediadata/images/1592798741phpaJQxZf_g.jpg" style="width:100%;height:180px;object-fit:cover;border-radius:12px;margin-top:10px">
+    <h3 style="margin-top:18px">🏫 6. Campus Life at JIMS</h3>
+    <p style="font-size:14px;line-height:22px">JIMS is not just about studies, it is about life - Fest, DJ Night, Sports Day, Industrial Visits, and Guest Lectures. This system is built to make that life even easier.</p>
+    <div class="grid2">
+      <img src="https://jspmjsimr.edu.in/assets/img/1595159372JSPM.jpg" style="width:100%;height:130px;object-fit:cover;border-radius:12px">
+      <img src="https://jspmuni.ac.in/images/Gallery/MG0381_renamed_20250729103956.JPG" style="width:100%;height:130px;object-fit:cover;border-radius:12px">
+    </div>
+    <h3 style="margin-top:18px">⭐ 7. Why Are We Different?</h3>
+    <div class="card"><p style="font-size:13px;line-height:22px">✔️ 100% Paperless<br>✔️ Pass in 30 Seconds<br>✔️ No Fake Entry<br>✔️ All Records Safe<br>✔️ Mobile Friendly - Login From Anywhere</p></div>
+    <h3 style="margin-top:18px">👨‍💻 8. Developed By</h3>
+    <div class="card" style="text-align:center"><b style="font-size:16px">Sushant Talape & Om Lande</b><p style="font-size:13px">Students of JIMS, Tathawade, Pune<br>We built this project for our college with full dedication ❤️</p>
+    <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <a href="https://www.instagram.com/sushant__talape221104" target="_blank" style="background:#E1306C;color:#fff;padding:7px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:700">📸 @sushant__talape221104</a>
+      <a href="https://www.instagram.com/om_lande_25" target="_blank" style="background:#E1306C;color:#fff;padding:7px 12px;border-radius:20px;font-size:12px;text-decoration:none;font-weight:700">📸 @om_lande_25</a>
+    </div></div>
+    <h3 style="margin-top:18px">🎯 9. Our Mission</h3>
+    <p style="font-size:14px;line-height:22px;text-align:center"><b>"Together Towards A Brighter Tomorrow"</b><br>To make every event of JIMS simple, transparent and memorable.</p>
+    <div class="grid2" style="margin-top:14px"><div class="stat"><b>70+</b><span>JSPM Institutes</span></div><div class="stat red"><b>50,000+</b><span>Students</span></div></div>
     <div class="grid2"><div class="stat"><b>2007</b><span>Established</span></div><div class="stat red"><b>94%</b><span>Placement Support</span></div></div>
+    <p style="font-size:12px;text-align:center;color:#666;margin-top:10px">Thank you for spending 10 minutes with us! Now login from the Menu and explore Events 🎉</p>
   </section>
+
   <section class="section" id="contact-us">
     <h2 class="font-display" style="font-size:24px;color:#001432">Contact Us</h2>
-    <div class="card"><p>📍 Tathawade, Pune 411033</p><p>📞 +91 20 6712 1800</p><p>✉️ admissions@jspmjims.edu.in</p></div>
+    <div class="card"><p>📍 Tathawade, Pune 411033</p><p>📞 +91 20 6712 1800</p><p>✉️ admissions@jspmjims.edu.in</p><p>🕐 Monday - Saturday | 9:00 AM - 5:00 PM</p></div>
   </section>
 </main>
 <footer>
@@ -176,7 +214,7 @@ let timer = setInterval(()=>{
   ltext.innerText = 'Loading... ' + p + '%';
 }, 120);
 
-// LOGIN SIRF DOT SE KHULEGA - BAHAR NAHI DIKHEGA
+// LOGIN ONLY FROM DOT MENU
 function showLogin(id){
   document.getElementById('mobile-nav-drawer').classList.remove('open');
   document.getElementById('login-section').style.display = 'block';
@@ -184,7 +222,6 @@ function showLogin(id){
   document.getElementById(id).style.display = 'block';
   document.getElementById('login-section').scrollIntoView({behavior:'smooth'});
 }
-
 const devText = {{ developers_text|tojson }};
 let i = 0;
 let el = document.getElementById('dev-names');

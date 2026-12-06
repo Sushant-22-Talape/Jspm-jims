@@ -3,42 +3,67 @@
 <div class="section">
 {% if role=='student' %}
 <div class="card"><h3>Welcome, {{ user.name }} 👋</h3><p>{{ user.prn }} | {{ user.course }} | Year: {{ user.year }}</p></div>
+
+<!-- CERTIFICATE READY - EXIT KE BAAD AUTO SHOW HOGA -->
+{% if my_certs %}
+<div style="background:#E8F5E9;border:2px solid #2E7D32;padding:14px;border-radius:12px;margin-bottom:15px">
+  <h3 style="color:#2E7D32;margin:0">🎉 Congratulations! Certificate Ready</h3>
+  <p style="font-size:13px">You have successfully completed the event. Download your certificate now.</p>
+  {% for c in my_certs %}
+  <div style="background:#fff;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div><b>{{ c.title }}</b><br><span style="font-size:12px">Certificate ID: {{ c.cert_code }} | Issued: {{ c.issued_at }}</span></div>
+    <a href="/certificate/{{ c.event_id }}" style="background:#FFD700;color:#000;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;white-space:nowrap">🏆 Download</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
 <h3>📢 Announcements</h3>{% for a in announcements %}<div class="card"><b>{{ a.title }}</b><p>{{ a.message }}</p></div>{% endfor %}
 <h3>🎉 Events</h3>{% for e in events %}<div class="card"><h3>{{ e.title }} - {{ e.category }}</h3><p>Club: {{ e.club_name }} | 📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><div class="grid2"><a href="/confirm-event/{{ e.id }}" class="btn btn-primary">Get Pass 🎟️</a><a href="/join-volunteer/{{ e.id }}" class="btn btn-secondary">Join as Volunteer 🙋</a></div></div>{% endfor %}
-<h3>My Passes</h3>{% for p in my_passes %}<div class="card" style="border:2px dashed #001432"><h3>🎟️ {{ p.title }}
+
+<h3>My Passes</h3>
 {% for p in my_passes %}
 <div class="card" style="text-align:center;border:2px solid #001432">
   <h3>{{ p.title }}</h3>
   <p>📅 {{ p.date }} | 📍 {{ p.venue }}<br>Status: <b>{{ p.status }}</b><br>Pass Code: <b>{{ p.pass_code }}</b></p>
-  <!-- QR CODE - Yehi Teacher Scan Karega -->
+  <!-- QR CODE - Teacher Will Scan This -->
   <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data={{ p.pass_code }}" alt="QR Pass" style="width:180px;height:180px;border:5px solid #fff;box-shadow:0 0 10px #ccc;border-radius:12px">
-  <p style="font-size:11px">Gate pe ye QR dikhao, Teacher scan karega</p>
-  <a href="/qr/{{ p.pass_code }}" style="background:#001432;color:#fff;padding:10px 15px;text-decoration:none;border-radius:8px;display:block">🔍 Full QR Dekho</a>
+  <p style="font-size:11px">Show this QR at the gate, Teacher will scan it</p>
+  <a href="/qr/{{ p.pass_code }}" style="background:#001432;color:#fff;padding:10px 15px;text-decoration:none;border-radius:8px;display:block">🔍 View Full QR</a>
+  <form action="/give-feedback/{{ p.event_id }}" method="POST" style="margin-top:12px"><input name="rating" placeholder="Rating 1-5" required><input name="comment" placeholder="Feedback"><button class="btn btn-primary">Send Feedback</button></form>
 </div>
+{% else %}
+<div class="card"><p>No passes yet. Confirm an event to get your pass.</p></div>
 {% endfor %}
-</h3><p>Pass: <b>{{ p.pass_code }}</b> | Status: {{ p.status }}</p><form action="/give-feedback/{{ p.event_id }}" method="POST"><input name="rating" placeholder="Rating 1-5" required><input name="comment" placeholder="Feedback"><button class="btn btn-primary">Send Feedback</button></form></div>{% endfor %}
-<h3>🏆 My Certificates</h3>{% for c in my_certs %}<div class="card"><b>{{ c.title }}</b><p>Cert Code: {{ c.cert_code }} | Issued: {{ c.issued_at }}</p></div>{% endfor %}
+
+<h3>🏆 My Certificates</h3>
+{% for c in my_certs %}
+<div class="card" style="border-left:4px solid #2E7D32"><b>{{ c.title }}</b><p>Cert Code: {{ c.cert_code }} | Issued: {{ c.issued_at }}</p><a href="/certificate/{{ c.event_id }}" style="background:#FFD700;color:#000;padding:10px 16px;border-radius:8px;font-weight:700;text-decoration:none;display:inline-block">🏆 Download Certificate</a></div>
+{% else %}
+<div class="card"><p>No certificate yet. Complete an event and get your Exit marked by Teacher to unlock your certificate.</p></div>
+{% endfor %}
 {% endif %}
+
 {% if role=='admin' %}
-<div class="card"><h3>Welcome, Admin 🛡️</h3><p>Events, Pass, Student sab manage karo - Erase bhi sirf tum kar sakte ho</p></div>
+<div class="card"><h3>Welcome, Admin 🛡️</h3><p>Manage Events, Passes, Students - Only you can erase data</p></div>
 <div class="card"><h3>Create Event + Club + Sponsor</h3><form action="/create-event" method="POST"><input name="title" placeholder="Event Title" required><input name="category" placeholder="Cultural / Technical / Sports"><input name="date" placeholder="Date"><input name="venue" placeholder="Venue"><input name="max_seats" placeholder="Max Seats - 100"><input name="club_id" placeholder="Club ID - 1 Cultural, 2 Tech, 3 Sports"><input name="description" placeholder="Description"><button class="btn btn-primary">Create Event</button></form><br><form action="/add-sponsor" method="POST"><input name="event_id" placeholder="Event ID"><input name="sponsor_name" placeholder="Sponsor Name"><input name="amount" placeholder="Amount"><input name="contact" placeholder="Contact"><button class="btn btn-secondary">Add Sponsor</button></form></div>
 
 <h3>📢 Add Announcement</h3>
-<div class="card"><form action="/add-announcement" method="POST"><input name="title" placeholder="Announcement Title" required><input name="message" placeholder="Message likho..." required><button class="btn btn-primary">Announce Karo</button></form></div>
+<div class="card"><form action="/add-announcement" method="POST"><input name="title" placeholder="Announcement Title" required><input name="message" placeholder="Write message..." required><button class="btn btn-primary">Announce Now</button></form></div>
 
 <h3>🎉 All Events - Admin Erase</h3>
-{% for e in events %}<div class="card" style="border-left:5px solid #B6191A"><h3>{{ e.title }} - {{ e.category }}</h3><p>📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><a href="/admin/delete-event/{{ e.id }}" onclick="return confirm('Pakka ye Event delete karna hai? Iske saare Pass bhi delete ho jayenge!')" style="background:#B6191A;color:#fff;padding:9px 12px;border-radius:6px;text-decoration:none;font-size:13px;display:inline-block">🗑️ Erase This Event</a></div>{% else %}<div class="card"><p>Abhi koi event nahi hai.</p></div>{% endfor %}
+{% for e in events %}<div class="card" style="border-left:5px solid #B6191A"><h3>{{ e.title }} - {{ e.category }}</h3><p>📅 {{ e.date }} | 📍 {{ e.venue }} | Seats: {{ e.max_seats }}<br>{{ e.description }}</p><a href="/admin/delete-event/{{ e.id }}" onclick="return confirm('Are you sure you want to delete this Event? All its Passes will also be deleted!')" style="background:#B6191A;color:#fff;padding:9px 12px;border-radius:6px;text-decoration:none;font-size:13px;display:inline-block">🗑️ Erase This Event</a></div>{% else %}<div class="card"><p>No events available.</p></div>{% endfor %}
 
-<h3>All Passes - Admin Erase</h3>{% for p in all_passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>{{ p.pass_code }} | {{ p.status }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">Exit</a></div><a href="/admin/delete-pass/{{ p.id }}" onclick="return confirm('Ye Pass delete karna hai?')" style="color:#B6191A;font-size:13px;font-weight:700;display:block;margin-top:10px;text-align:center">🗑️ Delete This Pass</a></div>{% else %}<div class="card"><p>Abhi koi pass nahi hai.</p></div>{% endfor %}
+<h3>All Passes - Admin Erase</h3>{% for p in all_passes %}<div class="card"><b>{{ p.name }} - {{ p.title }}</b><p>{{ p.pass_code }} | {{ p.status }}</p><div class="grid2"><a href="/mark-entry/{{ p.id }}" class="btn btn-primary">Entry</a><a href="/mark-exit/{{ p.id }}" class="btn btn-secondary">Exit</a></div><a href="/admin/delete-pass/{{ p.id }}" onclick="return confirm('Delete this Pass?')" style="color:#B6191A;font-size:13px;font-weight:700;display:block;margin-top:10px;text-align:center">🗑️ Delete This Pass</a></div>{% else %}<div class="card"><p>No passes available.</p></div>{% endfor %}
 
 <h3>👨‍🎓 All Students - Admin Erase</h3>
-{% for s in all_students %}<div class="card"><b>{{ s.name }} - {{ s.prn }}</b><p>{{ s.course }} | {{ s.year }} | 📞 {{ s.phone }}</p><a href="/admin/delete-student/{{ s.id }}" onclick="return confirm('Pakka {{ s.name }} ko delete karna hai? Uske saare Pass bhi delete ho jayenge!')" style="background:#fff;color:#B6191A;border:1px solid #B6191A;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:13px;display:inline-block">🗑️ Erase Student</a></div>{% else %}<div class="card"><p>Abhi koi student nahi hai.</p></div>{% endfor %}
+{% for s in all_students %}<div class="card"><b>{{ s.name }} - {{ s.prn }}</b><p>{{ s.course }} | {{ s.year }} | 📞 {{ s.phone }}</p><a href="/admin/delete-student/{{ s.id }}" onclick="return confirm('Are you sure you want to delete {{ s.name }}? All his/her Passes will also be deleted!')" style="background:#fff;color:#B6191A;border:1px solid #B6191A;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:13px;display:inline-block">🗑️ Erase Student</a></div>{% else %}<div class="card"><p>No students available.</p></div>{% endfor %}
 
 <div class="card" style="border:2px solid #B6191A">
   <h3 style="color:#B6191A">⚠️ Danger Zone - Admin Only</h3>
-  <p style="font-size:13px">Ye dabane se data wapas nahi aayega. Soch ke dabana!</p>
-  <a href="/admin/clear-all-passes" onclick="return confirm('Saare Pass delete kar du?')" style="background:orange;color:#fff;padding:11px;display:block;text-align:center;border-radius:8px;text-decoration:none;margin-bottom:10px;font-weight:700">🗑️ Saare Pass Erase Karo</a>
-  <a href="/admin/reset-all-data" onclick="return confirm('PAKKA? Saare Events, Pass, Feedback sab delete ho jayenge!')" style="background:#B6191A;color:#fff;padding:11px;display:block;text-align:center;border-radius:8px;text-decoration:none;font-weight:700">🚨 RESET ALL DATA - Sab Erase Karo</a>
+  <p style="font-size:13px">Once deleted, data cannot be recovered. Think before clicking!</p>
+  <a href="/admin/clear-all-passes" onclick="return confirm('Delete all Passes?')" style="background:orange;color:#fff;padding:11px;display:block;text-align:center;border-radius:8px;text-decoration:none;margin-bottom:10px;font-weight:700">🗑️ Erase All Passes</a>
+  <a href="/admin/reset-all-data" onclick="return confirm('Are you sure? All Events, Passes, Feedback will be deleted!')" style="background:#B6191A;color:#fff;padding:11px;display:block;text-align:center;border-radius:8px;text-decoration:none;font-weight:700">🚨 RESET ALL DATA - Erase Everything</a>
 </div>
 {% endif %}
 </div></body></html>
